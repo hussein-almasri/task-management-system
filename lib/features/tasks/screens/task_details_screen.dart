@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:flutter/services.dart';
+import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:open_filex/open_filex.dart';
@@ -17,6 +19,7 @@ import '../../users/data/user_management_repository.dart';
 import '../data/task_management_repository.dart';
 import '../models/task.dart';
 import '../models/task_collaboration.dart';
+import 'full_screen_image_viewer.dart';
 import 'task_assignment_sheet.dart';
 import 'task_form_screen.dart';
 
@@ -60,6 +63,12 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   bool _collaborationAccessDenied = false;
   int? _downloadingAttachmentId;
   double? _uploadProgress;
+  /// Downloaded image attachment bytes keyed by attachment id, used to render
+  /// in-app thumbnails and the full-screen viewer without re-downloading.
+  final Map<int, File> _imageAttachmentFiles = {};
+  /// Attachment ids whose download failed; they fall back to the generic
+  /// file row with its explicit retry action instead of retrying forever.
+  final Set<int> _failedImageAttachmentIds = {};
   String? _errorMessage;
   String? _historyError;
   String? _commentsError;
@@ -194,6 +203,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           _attachments = attachments;
           _isLoadingAttachments = false;
         });
+        unawaited(_loadImagePreviews(attachments));
       }
     } on ApiException catch (exception) {
       _handleCollaborationException(exception);
@@ -218,6 +228,163 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         });
       }
     }
+  }
+
+  bool _isImageAttachment(TaskAttachment attachment) =>
+      (attachment.mimeType ?? '').toLowerCase().startsWith('image/');
+
+  /// Downloads every image attachment once so thumbnails and the full-screen
+  /// viewer can render from local files; failures fall back to the generic
+  /// file row, which keeps the explicit download-and-open retry action.
+  Future<void> _loadImagePreviews(List<TaskAttachment> attachments) async {
+    for (final attachment in attachments) {
+      if (!_isImageAttachment(attachment) ||
+          _imageAttachmentFiles.containsKey(attachment.id) ||
+          _failedImageAttachmentIds.contains(attachment.id)) {
+        continue;
+      }
+      final file = await _ensureImageFile(attachment);
+      if (!mounted) {
+        return;
+      }
+      if (file == null) {
+        setState(() {
+          _failedImageAttachmentIds.add(attachment.id);
+        });
+      } else {
+        setState(() {
+          _imageAttachmentFiles[attachment.id] = file;
+        });
+      }
+    }
+  }
+
+  /// Validates that a downloaded file is a real, decodable image before it is
+  /// passed to [Image.file]. Without this check, an empty file, a partial
+  /// download, or a non-image error response would silently reach
+  /// [Image.file]'s [errorBuilder] and surface as "This image could not be
+  /// displayed" with no indication of why.
+  ///
+  /// Uses synchronous file operations so it is safe to call from within
+  /// [testWidgets] (async dart:io I/O hangs in the FakeAsync zone).
+  Future<bool> _validateImageFile(File file, TaskAttachment attachment) async {
+    if (!file.existsSync()) {
+      return false;
+    }
+    final size = file.lengthSync();
+    if (size == 0) {
+      return false;
+    }
+    // The server reports the stored file size; the downloaded bytes must match.
+    // Both sides use bytes: file.lengthSync() returns bytes, and the backend
+    // stores $file->getSize() which also returns bytes.
+    if (attachment.fileSize > 0 && size != attachment.fileSize) {
+      return false;
+    }
+    // Verify the file starts with a known image signature so we never hand
+    // HTML/JSON/error bytes to the image decoder.
+    final headerBytes = file.readAsBytesSync();
+    if (headerBytes.length < 3) {
+      return false;
+    }
+    final isJpeg =
+        headerBytes[0] == 0xFF && headerBytes[1] == 0xD8 && headerBytes[2] == 0xFF;
+    final isPng = headerBytes.length >= 4 &&
+        headerBytes[0] == 0x89 &&
+        headerBytes[1] == 0x50 &&
+        headerBytes[2] == 0x4E &&
+        headerBytes[3] == 0x47;
+    // WebP files are RIFF containers: bytes 0-3 must be "RIFF" and bytes 8-11
+    // must be "WEBP". Checking RIFF alone would also match WAV and other RIFF
+    // formats.
+    final isWebP = headerBytes.length >= 12 &&
+        headerBytes[0] == 0x52 &&
+        headerBytes[1] == 0x49 &&
+        headerBytes[2] == 0x46 &&
+        headerBytes[3] == 0x46 &&
+        headerBytes[8] == 0x57 &&
+        headerBytes[9] == 0x45 &&
+        headerBytes[10] == 0x42 &&
+        headerBytes[11] == 0x50;
+    if (!(isJpeg || isPng || isWebP)) {
+      return false;
+    }
+    // Actually decode the image bytes with Flutter's decoder. Magic bytes can
+    // be valid while the payload is truncated or corrupt; this catches those
+    // cases before Image.file silently fails via errorBuilder.
+    ui.Codec? codec;
+    try {
+      final bytes = file.readAsBytesSync();
+      codec = await ui.instantiateImageCodec(bytes);
+    } catch (_) {
+      return false;
+    } finally {
+      codec?.dispose();
+    }
+    return true;
+  }
+
+  Future<File?> _ensureImageFile(TaskAttachment attachment) async {
+    final existing = _imageAttachmentFiles[attachment.id];
+    if (existing != null) {
+      if (!existing.existsSync()) {
+        _imageAttachmentFiles.remove(attachment.id);
+      } else {
+        return existing;
+      }
+    }
+    try {
+      final downloaded = await widget.repository.downloadAttachment(
+        taskId: widget.taskId,
+        attachment: attachment,
+      );
+      final file = File(downloaded.path);
+      if (!(await _validateImageFile(file, attachment))) {
+        try {
+          file.deleteSync();
+        } catch (_) {}
+        return null;
+      }
+      return file;
+    } on ApiException catch (exception) {
+      _handleCollaborationException(exception);
+      return null;
+    } on AppException {
+      return null;
+    } on FormatException {
+      return null;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Opens an image attachment in the in-app full-screen viewer instead of
+  /// delegating to the external platform viewer (OpenFilex), which shows a
+  /// black screen with only a Share option for app-private files on some
+  /// Android 11 devices.
+  Future<void> _openImageAttachment(TaskAttachment attachment) async {
+    final file = await _ensureImageFile(attachment);
+    if (!mounted) {
+      return;
+    }
+    if (file == null) {
+      _showError('The image could not be downloaded.');
+      return;
+    }
+    if (!_imageAttachmentFiles.containsKey(attachment.id)) {
+      setState(() {
+        _imageAttachmentFiles[attachment.id] = file;
+      });
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FullScreenImageViewer(
+          key: const Key('task-attachment-image-viewer'),
+          imageFile: file,
+          fileName: attachment.fileName,
+        ),
+      ),
+    );
   }
 
   void _handleCollaborationException(ApiException exception) {
@@ -531,6 +698,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     }
     setState(() => _downloadingAttachmentId = attachment.id);
     try {
+      if (_isImageAttachment(attachment)) {
+        // Images open in the in-app full-screen viewer; the external platform
+        // viewer (OpenFilex) shows a black screen with only a Share option for
+        // app-private files on Android 11.
+        await _openImageAttachment(attachment);
+        return;
+      }
       final downloaded = await widget.repository.downloadAttachment(
         taskId: widget.taskId,
         attachment: attachment,
@@ -1125,6 +1299,44 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final fileType =
         attachment.mimeType ??
         _fileExtension(attachment.fileName).toUpperCase();
+    final imageFile = _imageAttachmentFiles[attachment.id];
+    if (_isImageAttachment(attachment) && imageFile != null) {
+      // In-app thumbnail: tapping opens the full-screen Flutter viewer instead
+      // of the external platform viewer, which fails for app-private files.
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Image.file(
+            imageFile,
+            key: Key('task-attachment-thumbnail-${attachment.id}'),
+            width: 40,
+            height: 40,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(Icons.broken_image_outlined),
+            ),
+          ),
+        ),
+        title: Text(
+          attachment.fileName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          [
+            fileType,
+            _formatFileSize(attachment.fileSize),
+            if (attachment.uploader != null) 'By ${attachment.uploader!.name}',
+            if (attachment.createdAt != null)
+              _formatDateTimeWithTime(context, attachment.createdAt!),
+          ].join(' · '),
+        ),
+        onTap: () => unawaited(_openImageAttachment(attachment)),
+      );
+    }
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(

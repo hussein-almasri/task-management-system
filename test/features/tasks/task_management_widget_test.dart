@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,91 @@ import 'package:task_system_management_frontend/features/users/data/user_managem
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
 void main() {
+  setUpAll(() async {
+    _tempDir = Directory.systemTemp.createTempSync('attachment_regression');
+    _jpegFilePath = '${_tempDir!.path}/photo.jpg';
+    _pngFilePath = '${_tempDir!.path}/photo.png';
+    _htmlFilePath = '${_tempDir!.path}/error.html';
+    _emptyFilePath = '${_tempDir!.path}/empty.jpg';
+    _truncatedJpegFilePath = '${_tempDir!.path}/truncated.jpg';
+    _riffOnlyFilePath = '${_tempDir!.path}/riff_only.bin';
+
+    final jpegBytes = base64Decode(_jpegBase64);
+    final pngBytes = base64Decode(_pngBase64);
+
+    // Truncated JPEG: valid SOI marker (FF D8 FF) but cut off before EOI.
+    final truncatedJpegBytes = <int>[0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10];
+    // RIFF-only file: starts with "RIFF" but is not a WebP container.
+    final riffOnlyBytes = <int>[0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45];
+
+    await File(_jpegFilePath).writeAsBytes(jpegBytes);
+    await File(_pngFilePath).writeAsBytes(pngBytes);
+    await File(_htmlFilePath).writeAsBytes(utf8.encode(_htmlContent));
+    await File(_emptyFilePath).writeAsBytes(<int>[]);
+    await File(_truncatedJpegFilePath).writeAsBytes(truncatedJpegBytes);
+    await File(_riffOnlyFilePath).writeAsBytes(riffOnlyBytes);
+
+    _jpegAttachment = TaskAttachment(
+      id: 7,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: jpegBytes.length,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+    _pngAttachment = TaskAttachment(
+      id: 8,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'photo.png',
+      mimeType: 'image/png',
+      fileSize: pngBytes.length,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+    _htmlAttachment = TaskAttachment(
+      id: 9,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'error.html',
+      mimeType: 'text/html',
+      fileSize: utf8.encode(_htmlContent).length,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+    _emptyAttachment = TaskAttachment(
+      id: 10,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'empty.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 0,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+    _truncatedJpegAttachment = TaskAttachment(
+      id: 11,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'truncated.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: truncatedJpegBytes.length,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+    _riffOnlyAttachment = TaskAttachment(
+      id: 12,
+      taskId: 42,
+      uploadedBy: 1,
+      fileName: 'riff_only.bin',
+      mimeType: 'image/webp',
+      fileSize: riffOnlyBytes.length,
+      uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
+    );
+  });
+
+  tearDownAll(() async {
+    await _tempDir?.delete(recursive: true);
+    _tempDir = null;
+  });
+
   testWidgets('task list shows errors with retry and loads tasks', (
     tester,
   ) async {
@@ -1220,6 +1308,321 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('image attachments render a thumbnail while documents keep the file row', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_jpegAttachment, _attachment],
+      downloadPath: _jpegFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // Regression: before the fix an image attachment only rendered a generic
+    // file icon, so no Image widget existed anywhere inside the screen.
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+    // The document attachment must keep its generic file row and download action.
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(find.byTooltip('Download and open release.pdf'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PNG image attachment renders a thumbnail', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_pngAttachment],
+      downloadPath: _pngFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('non-image HTML response is rejected and keeps the file row', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_htmlAttachment],
+      downloadPath: _htmlFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // The HTML response is not a valid image, so no Image widget is rendered
+    // and the attachment keeps its generic file row with a download action.
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(find.byTooltip('Download and open error.html'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty image file is rejected and keeps the file row', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_emptyAttachment],
+      downloadPath: _emptyFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('valid JPEG bytes decode with Flutter image decoder', (
+    tester,
+  ) async {
+    final bytes = File(_jpegFilePath).readAsBytesSync();
+    ui.Codec? codec;
+    try {
+      codec = await ui.instantiateImageCodec(bytes);
+    } finally {
+      codec?.dispose();
+    }
+    expect(codec, isNotNull);
+  });
+
+  testWidgets('valid PNG bytes decode with Flutter image decoder', (
+    tester,
+  ) async {
+    final bytes = File(_pngFilePath).readAsBytesSync();
+    ui.Codec? codec;
+    try {
+      codec = await ui.instantiateImageCodec(bytes);
+    } finally {
+      codec?.dispose();
+    }
+    expect(codec, isNotNull);
+  });
+
+  testWidgets('truncated JPEG (valid magic bytes, corrupt payload) is rejected', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_truncatedJpegAttachment],
+      downloadPath: _truncatedJpegFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // Valid magic bytes but truncated payload: decode fails, no Image widget.
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('RIFF-only file (not WebP) is rejected by WebP signature check', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_riffOnlyAttachment],
+      downloadPath: _riffOnlyFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // RIFF header without WEBP marker: not a valid WebP, no Image widget.
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping an image attachment opens the in-app full-screen viewer', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_jpegAttachment],
+      downloadPath: _jpegFilePath,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('photo.jpg'));
+    await tester.pumpAndSettle();
+
+    // Regression: before the fix images were handed to the external Android
+    // viewer (OpenFilex) and no in-app viewer existed.
+    expect(
+      find.byKey(const Key('task-attachment-image-viewer')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PDF attachment download and open path remains unchanged', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      attachments: [_attachment],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // PDF keeps the generic file row and download action (OpenFilex path).
+    expect(find.byIcon(Icons.insert_drive_file_outlined), findsOneWidget);
+    expect(find.byTooltip('Download and open release.pdf'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 /// Repository that starts with an empty page and returns the created task on
@@ -1385,6 +1788,38 @@ const _attachment = TaskAttachment(
   uploader: TaskAttachmentUploader(id: 1, name: 'Amina Admin'),
 );
 
+/// Minimal valid JPEG (SOI marker FF D8 FF ...).
+const _jpegBase64 =
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0a'
+    'HBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAA'
+    'AAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
+
+/// Minimal valid PNG (PNG signature 89 50 4E 47 ...).
+const _pngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l3sA'
+    'AAAASUVORK5CYII=';
+
+const _htmlContent = '<html><body><h1>Error</h1></body></html>';
+
+/// Runtime fixtures whose [fileSize] matches the real temp files created in
+/// [setUpAll]. Non-const because the byte length is only known at runtime.
+late TaskAttachment _jpegAttachment;
+late TaskAttachment _pngAttachment;
+late TaskAttachment _htmlAttachment;
+late TaskAttachment _emptyAttachment;
+late TaskAttachment _truncatedJpegAttachment;
+late TaskAttachment _riffOnlyAttachment;
+
+/// Paths to real temp files created in [setUpAll].
+late String _jpegFilePath;
+late String _pngFilePath;
+late String _htmlFilePath;
+late String _emptyFilePath;
+late String _truncatedJpegFilePath;
+late String _riffOnlyFilePath;
+
+Directory? _tempDir;
+
 class _UserRepository implements UserManagementRepository {
   _UserRepository({this.users = const []});
 
@@ -1440,6 +1875,7 @@ class _TaskRepository implements TaskManagementRepository {
     this.attachmentFailures = 0,
     this.collaborationError,
     this.pendingComment,
+    this.downloadPath,
   }) : task = task ?? (tasks.isEmpty ? _pendingTask : tasks.first),
        comments = List.of(comments);
 
@@ -1452,6 +1888,9 @@ class _TaskRepository implements TaskManagementRepository {
   int attachmentFailures;
   final ApiException? collaborationError;
   final Completer<TaskComment>? pendingComment;
+  /// Override the path returned by [downloadAttachment] so tests can point at
+  /// a real local file with actual image bytes.
+  final String? downloadPath;
   int _loadCalls = 0;
   int addCommentCalls = 0;
   String? lastComment;
@@ -1599,9 +2038,9 @@ class _TaskRepository implements TaskManagementRepository {
     required int taskId,
     required TaskAttachment attachment,
     ProgressCallback? onReceiveProgress,
-  }) async => const DownloadedTaskAttachment(
-    path: '/private/task-file.pdf',
-    fileName: 'task-file.pdf',
+  }) async => DownloadedTaskAttachment(
+    path: downloadPath ?? '/private/task-file.pdf',
+    fileName: attachment.fileName,
   );
 
   @override

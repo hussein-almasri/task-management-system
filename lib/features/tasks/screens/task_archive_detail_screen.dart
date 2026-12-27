@@ -483,7 +483,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
   }
 
   Widget _buildAssignmentRow(ArchiveAssignment assignment) {
-    final userName = assignment.user?.name ?? 'Unassigned';
+    final userName = assignment.user?.name ?? '';
+    final displayName = userName.isEmpty ? 'Unassigned' : userName;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -496,7 +497,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  userName,
+                  displayName,
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 1),
@@ -541,7 +542,9 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '${l10n.archiveComment} • ${intl.DateFormat.yMMMd().format(comment.commentCreatedAt!.toLocal())}',
+                  comment.commentCreatedAt != null
+                      ? '${l10n.archiveComment} • ${intl.DateFormat.yMMMd().format(comment.commentCreatedAt!.toLocal())}'
+                      : l10n.archiveComment,
                   style: TextStyle(
                     color: AppTheme.mutedText,
                     fontSize: 11,
