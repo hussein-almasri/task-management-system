@@ -199,10 +199,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
         title: Text(AppLocalizations.of(context).tasks),
         actions: [
           if (canCreateTasks(widget.user))
-            IconButton(
-              tooltip: AppLocalizations.of(context).createTaskTooltip,
-              onPressed: _createTask,
-              icon: const Icon(Icons.add_task),
+            Tooltip(
+              message: AppLocalizations.of(context).createTaskTooltip,
+              child: FilledButton.icon(
+                onPressed: _createTask,
+                icon: const Icon(Icons.add_task, size: 18),
+                label: Text(AppLocalizations.of(context).createTask),
+              ),
             ),
           IconButton(
             tooltip: AppLocalizations.of(context).refreshTasks,
@@ -794,67 +797,72 @@ class _TaskCard extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Text(
-          task.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppTheme.navy,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 7),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  AppStatusBadge(
-                    label: AppLocalizations.of(context).taskStatus(task.status),
-                    tone: switch (task.status) {
-                      TaskStatus.pending => AppTaskStatusTone.pending,
-                      TaskStatus.inProgress => AppTaskStatusTone.inProgress,
-                      TaskStatus.onHold => AppTaskStatusTone.onHold,
-                      TaskStatus.completed => AppTaskStatusTone.completed,
-                      TaskStatus.cancelled => AppTaskStatusTone.cancelled,
-                    },
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                AppStatusBadge(
+                  label: AppLocalizations.of(context).taskStatus(task.status),
+                  tone: switch (task.status) {
+                    TaskStatus.pending => AppTaskStatusTone.pending,
+                    TaskStatus.inProgress => AppTaskStatusTone.inProgress,
+                    TaskStatus.onHold => AppTaskStatusTone.onHold,
+                    TaskStatus.completed => AppTaskStatusTone.completed,
+                    TaskStatus.cancelled => AppTaskStatusTone.cancelled,
+                  },
+                ),
+                AppPriorityBadge(
+                  label: AppLocalizations.of(context).prioritySuffix(
+                    AppLocalizations.of(context).taskPriority(task.priority),
                   ),
-                  AppPriorityBadge(
-                    label: AppLocalizations.of(context).prioritySuffix(
-                      AppLocalizations.of(context).taskPriority(task.priority),
-                    ),
-                    tone: switch (task.priority) {
-                      TaskPriority.low => AppTaskPriorityTone.low,
-                      TaskPriority.medium => AppTaskPriorityTone.medium,
-                      TaskPriority.high => AppTaskPriorityTone.high,
-                      TaskPriority.urgent => AppTaskPriorityTone.urgent,
-                    },
-                  ),
-                ],
+                  tone: switch (task.priority) {
+                    TaskPriority.low => AppTaskPriorityTone.low,
+                    TaskPriority.medium => AppTaskPriorityTone.medium,
+                    TaskPriority.high => AppTaskPriorityTone.high,
+                    TaskPriority.urgent => AppTaskPriorityTone.urgent,
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              task.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
               ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              '${task.department?.name ?? AppLocalizations.of(context).noDepartment}'
+              ' · ${task.creator?.name ?? AppLocalizations.of(context).creatorUnavailable}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppTheme.secondaryText,
+                fontSize: 13,
+              ),
+            ),
+            if (dueDate != null) ...[
               const SizedBox(height: 6),
-              Text(
-                '${task.department?.name ?? AppLocalizations.of(context).noDepartment}'
-                ' · ${task.creator?.name ?? AppLocalizations.of(context).creatorUnavailable}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (dueDate != null) ...[
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    Icon(
-                      overdue
-                          ? Icons.warning_amber_rounded
-                          : Icons.event_outlined,
-                      size: 15,
-                      color: overdue ? AppTheme.error : AppTheme.secondaryText,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
+              Row(
+                children: [
+                  Icon(
+                    overdue
+                        ? Icons.warning_amber_rounded
+                        : Icons.event_outlined,
+                    size: 15,
+                    color: overdue ? AppTheme.error : AppTheme.secondaryText,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
                       overdue
                           ? '${AppLocalizations.of(context).overdue} · ${_formatDate(context, dueDate)}'
                           : AppLocalizations.of(context)
@@ -864,17 +872,27 @@ class _TaskCard extends StatelessWidget {
                             ? AppTheme.error
                             : AppTheme.secondaryText,
                         fontWeight: overdue ? FontWeight.w700 : FontWeight.w400,
+                        fontSize: 13,
                       ),
                     ),
-                  ],
-                ),
-              ],
-              if (responsible != null)
-                Text(
-                  '${AppLocalizations.of(context).responsible}: $responsible',
-                ),
+                  ),
+                ],
+              ),
             ],
-          ),
+            if (responsible != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${AppLocalizations.of(context).responsible}: $responsible',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppTheme.secondaryText,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+          ],
         ),
         trailing: Icon(
           Directionality.of(context) == TextDirection.rtl

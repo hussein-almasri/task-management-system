@@ -290,161 +290,201 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      AppSectionHeader(
+                      AppSectionCard(
                         title: AppLocalizations.of(context).taskInformation,
                         subtitle: AppLocalizations.of(context)
                             .sectionTaskSubtitle,
+                        children: [
+                          TextFormField(
+                            controller: _titleController,
+                            textCapitalization: TextCapitalization.sentences,
+                            maxLength: 255,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).taskTitle,
+                              prefixIcon: const Icon(Icons.task_alt),
+                              errorText: _fieldErrors['title'],
+                            ),
+                            validator: _validateTitle,
+                            onChanged: (_) => _clearFieldError('title'),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _descriptionController,
+                            minLines: 1,
+                            maxLines: 8,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).description,
+                              alignLabelWithHint: true,
+                              errorText: _fieldErrors['description'],
+                            ),
+                            validator: (value) =>
+                                _validateRequired(value, 'description'),
+                            onChanged: (_) => _clearFieldError('description'),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _titleController,
-                        textCapitalization: TextCapitalization.sentences,
-                        maxLength: 255,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).taskTitle,
-                          prefixIcon: const Icon(Icons.task_alt),
-                          errorText: _fieldErrors['title'],
-                        ),
-                        validator: _validateTitle,
-                        onChanged: (_) => _clearFieldError('title'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _descriptionController,
-                        minLines: 1,
-                        maxLines: 8,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).description,
-                          alignLabelWithHint: true,
-                          errorText: _fieldErrors['description'],
-                        ),
-                        validator: (value) =>
-                            _validateRequired(value, 'description'),
-                        onChanged: (_) => _clearFieldError('description'),
-                      ),
-                      const SizedBox(height: 16),
-                      AppSectionHeader(
-                        title: AppLocalizations.of(context)
-                            .schedulingDepartment,
-                        subtitle: AppLocalizations.of(context)
-                            .sectionScheduleSubtitle,
-                      ),
-                      const SizedBox(height: 14),
-                      DropdownButtonFormField<TaskPriority>(
-                        initialValue: _priority,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).priorityLabel,
-                          errorText: _fieldErrors['priority'],
-                        ),
-                        items: TaskPriority.values
-                            .map(
-                              (priority) => DropdownMenuItem<TaskPriority>(
-                                value: priority,
-                                child: Text(
-                                  AppLocalizations.of(context)
-                                      .taskPriority(priority),
-                                ),
-                              ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _priority = value;
-                              _fieldErrors.remove('priority');
-                            });
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)
-                              .dueDateOptional,
-                          border: OutlineInputBorder(),
-                          errorText: _fieldErrors['due_date'],
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: InkWell(
-                                onTap: _selectDueDate,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
+                      AppSectionCard(
+                        title: AppLocalizations.of(
+                          context,
+                        ).schedulingDepartment,
+                        subtitle: AppLocalizations.of(
+                          context,
+                        ).sectionScheduleSubtitle,
+                        children: [
+                          DropdownButtonFormField<TaskPriority>(
+                            initialValue: _priority,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).priorityLabel,
+                              errorText: _fieldErrors['priority'],
+                            ),
+                            items: TaskPriority.values
+                                .map(
+                                  (priority) =>
+                                      DropdownMenuItem<TaskPriority>(
+                                        value: priority,
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .taskPriority(priority),
+                                        ),
+                                      ),
+                                )
+                                .toList(growable: false),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() {
+                                  _priority = value;
+                                  _fieldErrors.remove('priority');
+                                });
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).dueDateOptional,
+                              border: OutlineInputBorder(),
+                              errorText: _fieldErrors['due_date'],
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: _selectDueDate,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
+                                      child: Text(
+                                        _dueDate == null
+                                            ? AppLocalizations.of(
+                                                context,
+                                              ).noDueDate
+                                            : _formatDate(context, _dueDate!),
+                                      ),
+                                    ),
                                   ),
-                                  child: Text(
+                                ),
+                                IconButton(
+                                  tooltip: _dueDate == null
+                                      ? AppLocalizations.of(
+                                          context,
+                                        ).chooseDueDate
+                                      : AppLocalizations.of(
+                                          context,
+                                        ).clearDueDate,
+                                  onPressed: _dueDate == null
+                                      ? _selectDueDate
+                                      : () => setState(() {
+                                          _dueDate = null;
+                                          _fieldErrors.remove('due_date');
+                                        }),
+                                  icon: Icon(
                                     _dueDate == null
-                                        ? AppLocalizations.of(context).noDueDate
-                                        : _formatDate(context, _dueDate!),
+                                        ? Icons.calendar_month_outlined
+                                        : Icons.close,
                                   ),
                                 ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (_isAdmin) _buildDepartmentField(),
+                          if (!_isAdmin)
+                            InputDecorator(
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).department,
+                                border: OutlineInputBorder(),
+                              ),
+                              child: Text(
+                                widget.user.department?.name ??
+                                    AppLocalizations.of(
+                                      context,
+                                    ).yourDepartmentUnavailable,
                               ),
                             ),
-                            IconButton(
-                              tooltip: _dueDate == null
-                                  ? AppLocalizations.of(context).chooseDueDate
-                                  : AppLocalizations.of(context).clearDueDate,
-                              onPressed: _dueDate == null
-                                  ? _selectDueDate
-                                  : () => setState(() {
-                                      _dueDate = null;
-                                      _fieldErrors.remove('due_date');
-                                    }),
-                              icon: Icon(
-                                _dueDate == null
-                                    ? Icons.calendar_month_outlined
-                                    : Icons.close,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      if (_isAdmin) _buildDepartmentField(),
-                      if (!_isAdmin)
-                        InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).department,
-                            border: OutlineInputBorder(),
-                          ),
-                          child: Text(
-                            widget.user.department?.name ??
-                                AppLocalizations.of(context)
-                                    .yourDepartmentUnavailable,
-                          ),
-                        ),
-                      if (!_isAdmin) const SizedBox(height: 8),
-                      if (_fieldErrors['task'] != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            _fieldErrors['task']!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _isSaving || _isLoadingDepartments
-                            ? null
-                            : _save,
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
+                          if (!_isAdmin) const SizedBox(height: 8),
+                          if (_fieldErrors['task'] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                _fieldErrors['task']!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
                                 ),
-                              )
-                            : Text(
-                                _isEditing
-                                    ? AppLocalizations.of(context).saveChanges
-                                    : AppLocalizations.of(context).createTask,
                               ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          OutlinedButton(
+                            onPressed: _isSaving
+                                ? null
+                                : () => Navigator.of(context).pop(),
+                            child: Text(
+                              AppLocalizations.of(context).cancel,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          FilledButton(
+                            onPressed: _isSaving || _isLoadingDepartments
+                                ? null
+                                : _save,
+                            child: _isSaving
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    _isEditing
+                                        ? AppLocalizations.of(
+                                            context,
+                                          ).saveChanges
+                                        : AppLocalizations.of(
+                                            context,
+                                          ).createTask,
+                                  ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

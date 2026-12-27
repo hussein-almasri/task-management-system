@@ -215,9 +215,9 @@ class _NotificationTile extends StatelessWidget {
 
     return Card(
       elevation: 0,
-      color: unread ? AppTheme.informationBackground : Colors.white,
+      color: unread ? AppTheme.informationBackground : AppTheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: BorderSide(
           color: unread
               ? AppTheme.information.withValues(alpha: 0.24)
@@ -332,12 +332,12 @@ class _ErrorNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
+      color: AppTheme.surface,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const Icon(Icons.error_outline, color: Color(0xFFB42318), size: 32),
+            const Icon(Icons.error_outline, color: AppTheme.error, size: 32),
             const SizedBox(height: 10),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),

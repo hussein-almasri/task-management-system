@@ -11,6 +11,7 @@ class AppTheme {
   static const secondaryText = Color(0xFF667085);
   static const border = Color(0xFFE5EAF0);
   static const inputFill = Color(0xFFF8F9FB);
+  static const avatarBackground = Color(0xFFEAF0F7);
 
   static const success = Color(0xFF067647);
   static const successBackground = Color(0xFFF0FDF4);
@@ -127,16 +128,20 @@ class AppTheme {
     scaffoldBackgroundColor: appBackground,
     textTheme: textTheme,
     appBarTheme: const AppBarTheme(
-      backgroundColor: navy,
-      foregroundColor: surface,
+      backgroundColor: surface,
+      foregroundColor: navy,
       centerTitle: false,
       elevation: 0,
+      scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
-        color: surface,
+        color: navy,
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
+      iconTheme: IconThemeData(color: navy),
+      actionsIconTheme: IconThemeData(color: navy),
+      shape: Border(bottom: BorderSide(color: border)),
     ),
     cardTheme: CardThemeData(
       color: surface,
@@ -280,7 +285,7 @@ class AppTheme {
       backgroundColor: surface,
       elevation: 0,
       height: 72,
-      indicatorColor: Color(0xFFEAF0F7),
+      indicatorColor: AppTheme.avatarBackground,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),
     snackBarTheme: SnackBarThemeData(

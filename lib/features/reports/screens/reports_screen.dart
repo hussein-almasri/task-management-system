@@ -613,12 +613,6 @@ class _ReportsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -731,9 +725,9 @@ class _OverviewCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 104),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FB),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5EAF0)),
+        color: AppTheme.inputFill,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: AppTheme.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,7 +800,7 @@ class _DistributionList extends StatelessWidget {
             value: maxCount == 0 ? 0 : row.count / maxCount,
             minHeight: 7,
             borderRadius: BorderRadius.circular(8),
-            backgroundColor: const Color(0xFFE9EDF2),
+            backgroundColor: AppTheme.border,
           ),
           const SizedBox(height: 14),
         ],
@@ -858,7 +852,7 @@ class _CompletionTrend extends StatelessWidget {
             value: maxCount == 0 ? 0 : point.completionCount / maxCount,
             minHeight: 7,
             borderRadius: BorderRadius.circular(8),
-            backgroundColor: const Color(0xFFE9EDF2),
+            backgroundColor: AppTheme.border,
           ),
           const SizedBox(height: 14),
         ],
@@ -980,9 +974,9 @@ class _StatisticsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FB),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5EAF0)),
+        color: AppTheme.inputFill,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: AppTheme.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1082,13 +1076,13 @@ class _ErrorNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4ED),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF5C6AA)),
+        color: AppTheme.errorBackground,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: AppTheme.errorBorder),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: Color(0xFFB54708)),
+          const Icon(Icons.error_outline, color: AppTheme.warning),
           const SizedBox(width: 10),
           Expanded(
             child: Text(message, style: const TextStyle(color: AppTheme.navy)),

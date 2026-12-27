@@ -50,188 +50,182 @@ class _LoginScreenState extends State<LoginScreen> {
                 constraints: BoxConstraints(
                   minHeight: constraints.maxHeight - 56,
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: AnimatedBuilder(
-                      animation: widget.controller,
-                      builder: (context, _) {
-                        final state = widget.controller.state;
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const _BrandHeader(),
-                            const SizedBox(height: AppSpacing.xxl),
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(28),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(context)
-                                            .welcomeBack,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineMedium
-                                            ?.copyWith(fontSize: 26),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        AppLocalizations.of(context)
-                                            .loginSubtitle,
-                                        style: TextStyle(
-                                          color: AppTheme.mutedText,
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                      if (state.errorMessage != null) ...[
-                                        const SizedBox(height: 20),
-                                        _ErrorBanner(
-                                          message: state.errorMessage!,
-                                        ),
-                                      ],
-                                      const SizedBox(height: 24),
-                                      TextFormField(
-                                        controller: _emailController,
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        textInputAction: TextInputAction.next,
-                                        autofillHints: const [
-                                          AutofillHints.username,
-                                        ],
-                                        autocorrect: false,
-                                        decoration: InputDecoration(
-                                          labelText: AppLocalizations.of(
-                                            context,
-                                          ).emailAddress,
-                                          hintText: 'name@company.com',
-                                          prefixIcon: Icon(Icons.mail_outline),
-                                        ),
-                                        validator: (value) =>
-                                            _validateEmail(context, value),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      TextFormField(
-                                        controller: _passwordController,
-                                        obscureText: !_isPasswordVisible,
-                                        textInputAction: TextInputAction.done,
-                                        autofillHints: const [
-                                          AutofillHints.password,
-                                        ],
-                                        onFieldSubmitted: state.isBusy
-                                            ? null
-                                            : (_) => _submit(),
-                                        decoration: InputDecoration(
-                                          labelText: AppLocalizations.of(
-                                            context,
-                                          ).password,
-                                          prefixIcon: const Icon(
-                                            Icons.lock_outline,
-                                          ),
-                                          suffixIcon: IconButton(
-                                            tooltip: _isPasswordVisible
-                                                ? AppLocalizations.of(context)
-                                                      .hidePassword
-                                                : AppLocalizations.of(context)
-                                                      .showPassword,
-                                            onPressed: () {
-                                              setState(() {
-                                                _isPasswordVisible =
-                                                    !_isPasswordVisible;
-                                              });
-                                            },
-                                            icon: Icon(
-                                              _isPasswordVisible
-                                                  ? Icons
-                                                        .visibility_off_outlined
-                                                  : Icons.visibility_outlined,
-                                            ),
-                                          ),
-                                        ),
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            return AppLocalizations.of(context)
-                                                .passwordRequired;
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      const SizedBox(height: 24),
-                                      SizedBox(
-                                        height: 52,
-                                        child: FilledButton(
-                                          onPressed: state.isBusy
-                                              ? null
-                                              : _submit,
-                                          child: state.isBusy
-                                              ? const SizedBox(
-                                                  width: 22,
-                                                  height: 22,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2.2,
-                                                        color: Colors.white,
-                                                      ),
-                                                )
-                                              : Text(
-                                                  AppLocalizations.of(context)
-                                                      .signIn,
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Align(
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        child: TextButton(
-                                          onPressed: state.isBusy
-                                              ? null
-                                              : () {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          ForgotPasswordScreen(
-                                                            controller: widget
-                                                                .controller,
-                                                          ),
-                                                    ),
-                                                  );
-                                                },
-                                          child: Text(
-                                            AppLocalizations.of(context)
-                                                .forgotPasswordLink,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Brand mark sits in the top corner, as in the Stitch
+                    // reference; the form itself floats on the background.
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: const _BrandMark(),
+                    ),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: AnimatedBuilder(
+                          animation: widget.controller,
+                          builder: (context, _) {
+                            final state = widget.controller.state;
+                            return Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                Text(
+                                  AppLocalizations.of(context).welcomeBack,
+                                  textAlign: TextAlign.start,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(fontSize: 26),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  AppLocalizations.of(context).loginSubtitle,
+                                  textAlign: TextAlign.start,
+                                  style: TextStyle(
+                                    color: AppTheme.mutedText,
+                                    height: 1.5,
                                   ),
                                 ),
-                              ),
+                                if (state.errorMessage != null) ...[
+                                  const SizedBox(height: 20),
+                                  _ErrorBanner(
+                                    message: state.errorMessage!,
+                                  ),
+                                ],
+                                const SizedBox(height: 24),
+                                TextFormField(
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [
+                                    AutofillHints.username,
+                                  ],
+                                  autocorrect: false,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(
+                                      context,
+                                    ).emailAddress,
+                                    hintText: 'name@company.com',
+                                    prefixIcon: Icon(Icons.mail_outline),
+                                  ),
+                                  validator: (value) =>
+                                      _validateEmail(context, value),
+                                ),
+                                const SizedBox(height: 16),
+                                TextFormField(
+                                  controller: _passwordController,
+                                  obscureText: !_isPasswordVisible,
+                                  textInputAction: TextInputAction.done,
+                                  autofillHints: const [
+                                    AutofillHints.password,
+                                  ],
+                                  onFieldSubmitted: state.isBusy
+                                      ? null
+                                      : (_) => _submit(),
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(
+                                      context,
+                                    ).password,
+                                    prefixIcon: const Icon(
+                                      Icons.lock_outline,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      tooltip: _isPasswordVisible
+                                          ? AppLocalizations.of(context)
+                                                .hidePassword
+                                          : AppLocalizations.of(context)
+                                                .showPassword,
+                                      onPressed: () {
+                                        setState(() {
+                                          _isPasswordVisible =
+                                              !_isPasswordVisible;
+                                        });
+                                      },
+                                      icon: Icon(
+                                        _isPasswordVisible
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined,
+                                      ),
+                                    ),
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return AppLocalizations.of(context)
+                                          .passwordRequired;
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: TextButton(
+                                    onPressed: state.isBusy
+                                        ? null
+                                        : () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    ForgotPasswordScreen(
+                                                      controller:
+                                                          widget.controller,
+                                                    ),
+                                              ),
+                                            );
+                                          },
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).forgotPasswordLink,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  height: 52,
+                                  child: FilledButton(
+                                    onPressed: state.isBusy
+                                        ? null
+                                        : _submit,
+                                    child: state.isBusy
+                                        ? const SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).signIn,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 24),
-                            Text(
-                              AppLocalizations.of(context)
-                                  .organizationAccessNote,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: AppTheme.mutedText,
-                                fontSize: 12,
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
+                    Text(
+                      AppLocalizations.of(context).organizationAccessNote,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -253,40 +247,25 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
+/// Compact navy brand tile shown in the top corner of the login screen,
+/// matching the mark used in the Stitch reference design.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            color: AppTheme.navy,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: const Icon(
-            Icons.checklist_rounded,
-            color: Colors.white,
-            size: 31,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          AppLocalizations.of(context).appTitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          AppLocalizations.of(context).brandSlogan,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppTheme.mutedText),
-        ),
-      ],
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: AppTheme.navy,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Icon(
+        Icons.checklist_rounded,
+        color: Colors.white,
+        size: 26,
+      ),
     );
   }
 }

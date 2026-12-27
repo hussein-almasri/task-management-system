@@ -994,55 +994,55 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             onChanged: _isChangingStatus ? null : _changeStatus,
           ),
         const SizedBox(height: 20),
-        _SectionCard(
+        AppSectionCard(
           title: AppLocalizations.of(context).description,
           children: [Text(task.description)],
         ),
         const SizedBox(height: 14),
-        _SectionCard(
+        AppSectionCard(
           title: AppLocalizations.of(context)
               .fromEnglishSource('Task information'),
           children: [
-            _InfoRow(
-              label: AppLocalizations.of(context)
-                  .fromEnglishSource('Department'),
-              value: task.department?.name ?? 'Unavailable',
+            AppInfoGrid(
+              entries: [
+                AppInfoEntry(
+                  AppLocalizations.of(context).fromEnglishSource('Department'),
+                  task.department?.name ?? 'Unavailable',
+                ),
+                AppInfoEntry(
+                  AppLocalizations.of(context).fromEnglishSource('Created by'),
+                  task.creator?.name ?? 'Unavailable',
+                ),
+                AppInfoEntry(
+                  AppLocalizations.of(context).created,
+                  _formatDateTime(context, task.createdAt),
+                ),
+                AppInfoEntry(
+                  AppLocalizations.of(context).dueDate,
+                  _formatDate(context, task.dueDate),
+                ),
+                if (task.isCompleted && task.completedAt != null)
+                  AppInfoEntry(
+                    AppLocalizations.of(context).completedAt,
+                    _formatDateTime(context, task.completedAt),
+                  ),
+                if (task.commentsCount != null)
+                  AppInfoEntry(
+                    AppLocalizations.of(context).fromEnglishSource('Comments'),
+                    task.commentsCount.toString(),
+                  ),
+                if (task.attachmentsCount != null)
+                  AppInfoEntry(
+                    AppLocalizations.of(context)
+                        .fromEnglishSource('Attachments'),
+                    task.attachmentsCount.toString(),
+                  ),
+              ],
             ),
-            _InfoRow(
-              label: AppLocalizations.of(context)
-                  .fromEnglishSource('Created by'),
-              value: task.creator?.name ?? 'Unavailable',
-            ),
-            _InfoRow(
-              label: AppLocalizations.of(context).created,
-              value: _formatDateTime(context, task.createdAt),
-            ),
-            _InfoRow(
-              label: AppLocalizations.of(context).dueDate,
-              value: _formatDate(context, task.dueDate),
-            ),
-            if (task.isCompleted && task.completedAt != null) ...[
-              _InfoRow(
-                label: AppLocalizations.of(context).completedAt,
-                value: _formatDateTime(context, task.completedAt),
-              ),
-            ],
-            if (task.commentsCount != null)
-              _InfoRow(
-                label: AppLocalizations.of(context)
-                    .fromEnglishSource('Comments'),
-                value: task.commentsCount.toString(),
-              ),
-            if (task.attachmentsCount != null)
-              _InfoRow(
-                label: AppLocalizations.of(context)
-                    .fromEnglishSource('Attachments'),
-                value: task.attachmentsCount.toString(),
-              ),
           ],
         ),
         const SizedBox(height: 14),
-        _SectionCard(
+        AppSectionCard(
           title: AppLocalizations.of(context)
               .fromEnglishSource('Assigned users'),
           trailing: canManage
@@ -1085,7 +1085,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                     .toList(growable: false),
         ),
         const SizedBox(height: 14),
-        _SectionCard(
+        _buildAttachmentsSection(),
+        const SizedBox(height: 14),
+        _buildCommentsSection(),
+        const SizedBox(height: 14),
+        AppSectionCard(
           title: AppLocalizations.of(context).fromEnglishSource('History'),
           children: [
             if (_historyError != null)
@@ -1096,17 +1100,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               ..._history.map(_buildHistoryEntry),
           ],
         ),
-        const SizedBox(height: 14),
-        _buildCommentsSection(),
-        const SizedBox(height: 14),
-        _buildAttachmentsSection(),
       ],
     );
   }
 
   Widget _buildCommentsSection() {
     final canComment = _canCollaborate;
-    return _SectionCard(
+    return AppSectionCard(
       title: AppLocalizations.of(context).fromEnglishSource('Comments'),
       trailing: IconButton(
         tooltip: AppLocalizations.of(context)
@@ -1190,16 +1190,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final isDeleting = _deletingCommentId == comment.id;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: const Color(0xFFEAF0F7),
-        child: Text(
-          _initialFor(comment.user?.name ?? 'U'),
-          style: const TextStyle(
-            color: AppTheme.navy,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      leading: AppUserAvatar(name: comment.user?.name ?? 'User ${comment.userId}'),
       title: Text(comment.user?.name ?? 'User ${comment.userId}'),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 5),
@@ -1249,7 +1240,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
 
   Widget _buildAttachmentsSection() {
     final canUpload = _canCollaborate;
-    return _SectionCard(
+    return AppSectionCard(
       title: AppLocalizations.of(context).fromEnglishSource('Attachments'),
       trailing: canUpload
           ? IconButton(
@@ -1421,90 +1412,6 @@ bool _isTaskOverdue(ManagedTask task) {
   ).isBefore(DateTime(now.year, now.month, now.day));
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.children,
-    this.trailing,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5EAF0)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppTheme.navy,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-            const SizedBox(height: 10),
-            ...children,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: const TextStyle(color: AppTheme.mutedText),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                color: AppTheme.navy,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DetailsMessage extends StatelessWidget {
   const _DetailsMessage({required this.message, required this.onRetry});
 
@@ -1580,11 +1487,6 @@ class _CollaborationError extends StatelessWidget {
       ],
     );
   }
-}
-
-String _initialFor(String name) {
-  final trimmed = name.trim();
-  return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
 }
 
 String _fileExtension(String fileName) {

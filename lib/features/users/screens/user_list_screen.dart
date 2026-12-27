@@ -428,7 +428,7 @@ class _UserTile extends StatelessWidget {
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFEAF0F7),
+          backgroundColor: AppTheme.avatarBackground,
           child: Text(
             user.displayName[0].toUpperCase(),
             style: const TextStyle(
@@ -564,7 +564,7 @@ class _CatalogLoadNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0xFFFFF7E8),
+      color: AppTheme.statusOnHoldBackground,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(

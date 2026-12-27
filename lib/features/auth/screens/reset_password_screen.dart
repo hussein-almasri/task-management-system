@@ -73,14 +73,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _BrandHeader(),
-                            const SizedBox(height: AppSpacing.xxl),
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(28),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: const _BrandMark(),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            Form(
+                              key: _formKey,
+                              child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
@@ -309,8 +309,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     ],
                                   ),
                                 ),
-                              ),
-                            ),
                           ],
                         );
                       },
@@ -337,40 +335,25 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 }
 
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
+/// Compact navy brand tile shown above the form, matching the mark used on
+/// the login screen and the Stitch reference design.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            color: AppTheme.navy,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: const Icon(
-            Icons.checklist_rounded,
-            color: Colors.white,
-            size: 31,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          AppLocalizations.of(context).appTitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          AppLocalizations.of(context).brandSlogan,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppTheme.mutedText),
-        ),
-      ],
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: AppTheme.navy,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Icon(
+        Icons.checklist_rounded,
+        color: Colors.white,
+        size: 26,
+      ),
     );
   }
 }

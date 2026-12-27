@@ -178,6 +178,159 @@ class AppSectionHeader extends StatelessWidget {
   }
 }
 
+/// White section container with a navy title and optional trailing action,
+/// matching the grouped-card layout used across the Stitch reference designs.
+class AppSectionCard extends StatelessWidget {
+  const AppSectionCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.trailing,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: AppTheme.navy),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          subtitle!,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A single label/value pair for [AppInfoGrid].
+class AppInfoEntry {
+  const AppInfoEntry(this.label, this.value);
+
+  final String label;
+  final String value;
+}
+
+/// Responsive label/value grid: two columns on wide layouts, one column on
+/// narrow screens. Used for the task details "basic information" section.
+class AppInfoGrid extends StatelessWidget {
+  const AppInfoGrid({super.key, required this.entries});
+
+  final List<AppInfoEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        Widget cell(AppInfoEntry entry) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.label,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  entry.value,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.navy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        if (constraints.maxWidth < 520 || entries.length < 2) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final entry in entries) cell(entry)],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < entries.length; i += 2)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: cell(entries[i])),
+                  const SizedBox(width: AppSpacing.lg),
+                  if (i + 1 < entries.length)
+                    Expanded(child: cell(entries[i + 1]))
+                  else
+                    const Expanded(child: SizedBox()),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Circular initials avatar with the app's navy tint, used for the current
+/// user, comment authors, and assignees.
+class AppUserAvatar extends StatelessWidget {
+  const AppUserAvatar({super.key, required this.name, this.radius = 18});
+
+  final String name;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+    final initial = trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppTheme.avatarBackground,
+      child: Text(
+        initial,
+        style: TextStyle(
+          color: AppTheme.navy,
+          fontWeight: FontWeight.w700,
+          fontSize: radius * 0.85,
+        ),
+      ),
+    );
+  }
+}
+
 class AppLoadingState extends StatelessWidget {
   const AppLoadingState({super.key, this.message});
 

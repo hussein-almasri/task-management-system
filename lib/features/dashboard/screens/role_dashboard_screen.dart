@@ -170,7 +170,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _DashboardHeader(user: widget.user),
+                          _DashboardHeader(
+                            user: widget.user,
+                            onCreateTask: canCreateTasks(widget.user)
+                                ? _createTask
+                                : null,
+                          ),
                           const SizedBox(height: 24),
                           if (state.isRefreshing)
                             const LinearProgressIndicator(),
@@ -663,8 +668,9 @@ String? _taskDueLabel(BuildContext context, ManagedTask task) {
 }
 
 class _DashboardHeader extends StatelessWidget {
-  const _DashboardHeader({required this.user});
+  const _DashboardHeader({required this.user, this.onCreateTask});
   final AuthUser user;
+  final VoidCallback? onCreateTask;
 
   @override
   Widget build(BuildContext context) {
@@ -677,18 +683,46 @@ class _DashboardHeader extends StatelessWidget {
         '${AppLocalizations.of(context).appRole(user.role)}${user.department == null ? '' : ' · ${user.department!.name}'}',
     };
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          AppLocalizations.of(context).welcomeUser(user.name),
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppUserAvatar(name: user.name, radius: 20),
         ),
-        const SizedBox(height: 5),
-        Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: AppTheme.secondaryText),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context).welcomeUser(user.name),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppTheme.secondaryText),
+                  ),
+                ],
+              ),
+            ),
+            if (onCreateTask != null) ...[
+              const SizedBox(width: AppSpacing.md),
+              FilledButton.icon(
+                onPressed: onCreateTask,
+                icon: const Icon(Icons.add_task, size: 18),
+                label: Text(AppLocalizations.of(context).createTask),
+              ),
+            ],
+          ],
         ),
       ],
     );
@@ -710,21 +744,34 @@ class _KpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(item.icon, color: item.color, size: 21),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(item.icon, color: item.color, size: 16),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  item.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             intl.NumberFormat.decimalPattern(
               Localizations.localeOf(context).toLanguageTag(),
             ).format(item.value),
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: item.color,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 3),
-          Text(item.label, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     ),
