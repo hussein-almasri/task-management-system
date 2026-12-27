@@ -1892,6 +1892,24 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get filters;
 
+  /// No description provided for @filterSectionStatusPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Status & priority'**
+  String get filterSectionStatusPriority;
+
+  /// No description provided for @filterSectionAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment & due dates'**
+  String get filterSectionAssignment;
+
+  /// No description provided for @filterSectionSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting'**
+  String get filterSectionSorting;
+
   /// No description provided for @fromDate.
   ///
   /// In en, this message translates to:

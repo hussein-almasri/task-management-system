@@ -989,6 +989,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filters => 'Filters';
 
   @override
+  String get filterSectionStatusPriority => 'Status & priority';
+
+  @override
+  String get filterSectionAssignment => 'Assignment & due dates';
+
+  @override
+  String get filterSectionSorting => 'Sorting';
+
+  @override
   String get fromDate => 'From date';
 
   @override

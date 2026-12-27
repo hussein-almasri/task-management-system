@@ -128,6 +128,40 @@ void main() {
     expect(find.text('Preserved deleted comment.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('archive detail pull-to-refresh reloads through the existing loader', (
+    tester,
+  ) async {
+    _useDetailViewport(tester);
+    final api = _ArchiveDetailApi();
+
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveDetailScreen(
+          archiveId: 501,
+          user: _admin,
+          repository: _DetailOnlyRepository(api),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(api.callCount, 1);
+    expect(find.text('Complete archive snapshot'), findsOneWidget);
+
+    // The detail body is a short-enough scroll view; pull down to refresh.
+    await tester.fling(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 320),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    // Exactly one reload through the same API path, content intact.
+    expect(api.callCount, 2);
+    expect(find.text('Complete archive snapshot'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 void _useDetailViewport(WidgetTester tester) {
@@ -261,9 +295,11 @@ class _ArchiveDetailApi implements ApiRequester {
 
   final Object? departmentName;
   final bool nullCommentCreatedAt;
+  int callCount = 0;
 
   @override
   Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query}) async {
+    callCount++;
     return Response<dynamic>(
       requestOptions: RequestOptions(path: path),
       statusCode: 200,

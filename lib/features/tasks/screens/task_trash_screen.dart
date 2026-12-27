@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../core/widgets/app_filter_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
@@ -191,6 +192,104 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     return false;
   }
 
+  int get _activeFilterCount =>
+      (_statusFilter != null ? 1 : 0) + (_priorityFilter != null ? 1 : 0);
+
+  /// Opens the organized filter bottom sheet.
+  ///
+  /// The sheet only edits local draft values; trash filters stay client-side
+  /// and are committed through the existing `setState` path on Apply, while
+  /// Reset restores the exact default filter state inside the sheet.
+  Future<void> _openFilterSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final applied = (_statusFilter, _priorityFilter);
+    var statusFilter = _statusFilter;
+    var priorityFilter = _priorityFilter;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return AppFilterSheet(
+              title: l10n.filters,
+              sections: [
+                AppFilterSection(
+                  title: l10n.filterSectionStatusPriority,
+                  children: [
+                    DropdownButtonFormField<TaskStatus?>(
+                      initialValue: statusFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.statusLabel),
+                      items: [
+                        DropdownMenuItem<TaskStatus?>(
+                          value: null,
+                          child: Text(l10n.allStatuses),
+                        ),
+                        ...TaskStatus.values.map(
+                          (status) => DropdownMenuItem<TaskStatus?>(
+                            value: status,
+                            child: Text(switch (status) {
+                              TaskStatus.pending => l10n.pending,
+                              TaskStatus.inProgress => l10n.inProgress,
+                              TaskStatus.onHold => l10n.onHold,
+                              TaskStatus.completed => l10n.completed,
+                              TaskStatus.cancelled => l10n.cancelled,
+                            }),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => statusFilter = value),
+                    ),
+                    DropdownButtonFormField<TaskPriority?>(
+                      initialValue: priorityFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.priorityLabel),
+                      items: [
+                        DropdownMenuItem<TaskPriority?>(
+                          value: null,
+                          child: Text(l10n.allPriorities),
+                        ),
+                        ...TaskPriority.values.map(
+                          (priority) => DropdownMenuItem<TaskPriority?>(
+                            value: priority,
+                            child: Text(switch (priority) {
+                              TaskPriority.low => l10n.low,
+                              TaskPriority.medium => l10n.medium,
+                              TaskPriority.high => l10n.high,
+                              TaskPriority.urgent => l10n.urgent,
+                            }),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => priorityFilter = value),
+                    ),
+                  ],
+                ),
+              ],
+              onReset: () => setSheetState(() {
+                statusFilter = null;
+                priorityFilter = null;
+              }),
+              onApply: () {
+                Navigator.of(sheetContext).pop();
+                if ((statusFilter, priorityFilter) == applied) return;
+                if (!mounted) return;
+                setState(() {
+                  _statusFilter = statusFilter;
+                  _priorityFilter = priorityFilter;
+                });
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -206,25 +305,6 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.trashTasks),
-        actions: [
-          if (_canManageTasks(widget.user))
-            PopupMenuButton<String>(
-              onSelected: (value) {
-                if (value == 'refresh') {
-                  unawaited(_load());
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                  value: 'refresh',
-                  child: ListTile(
-                    leading: Icon(Icons.refresh),
-                    title: Text('Refresh'),
-                  ),
-                ),
-              ],
-            ),
-        ],
       ),
       body: SafeArea(
         child: Center(
@@ -261,85 +341,28 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
                         },
                       ),
                       const SizedBox(height: 10),
-                      if (_canManageTasks(widget.user)) ...[
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final statusFilter = DropdownButtonFormField<TaskStatus?>(
-                              initialValue: _statusFilter,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.statusLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<TaskStatus?>(
-                                  value: null,
-                                  child: Text(l10n.allStatuses),
-                                ),
-                                ...TaskStatus.values.map(
-                                  (status) => DropdownMenuItem<TaskStatus?>(
-                                    value: status,
-                                    child: Text(
-                                      switch (status) {
-                                        TaskStatus.pending => l10n.pending,
-                                        TaskStatus.inProgress => l10n.inProgress,
-                                        TaskStatus.onHold => l10n.onHold,
-                                        TaskStatus.completed => l10n.completed,
-                                        TaskStatus.cancelled => l10n.cancelled,
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _statusFilter = value),
-                            );
-                            final priorityFilter = DropdownButtonFormField<TaskPriority?>(
-                              initialValue: _priorityFilter,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.priorityLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<TaskPriority?>(
-                                  value: null,
-                                  child: Text(l10n.allPriorities),
-                                ),
-                                ...TaskPriority.values.map(
-                                  (priority) => DropdownMenuItem<TaskPriority?>(
-                                    value: priority,
-                                    child: Text(
-                                      switch (priority) {
-                                        TaskPriority.low => l10n.low,
-                                        TaskPriority.medium => l10n.medium,
-                                        TaskPriority.high => l10n.high,
-                                        TaskPriority.urgent => l10n.urgent,
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _priorityFilter = value),
-                            );
-                            if (constraints.maxWidth < 430) {
-                              return Column(
-                                children: [
-                                  statusFilter,
-                                  const SizedBox(height: 10),
-                                  priorityFilter,
-                                ],
-                              );
-                            }
-                            return Row(
+                      if (_canManageTasks(widget.user))
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FilledButton.icon(
+                            onPressed: _openFilterSheet,
+                            icon: const Icon(Icons.tune, size: 18),
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(child: statusFilter),
-                                const SizedBox(width: 10),
-                                Expanded(child: priorityFilter),
+                                Text(l10n.filters),
+                                if (_activeFilterCount > 0) ...[
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Badge(
+                                    backgroundColor: AppTheme.surface,
+                                    textColor: AppTheme.navy,
+                                    label: Text('$_activeFilterCount'),
+                                  ),
+                                ],
                               ],
-                            );
-                          },
+                            ),
+                          ),
                         ),
-                      ],
                     ],
                   ),
                 ),
@@ -360,17 +383,23 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _tasks.isEmpty) {
-      return AppErrorState(
-        message: errorMessage,
-        actionLabel: l10n.tryAgain,
-        onRetry: () => unawaited(_load()),
+      return AppRefreshableState(
+        onRefresh: () => _load(),
+        child: AppErrorState(
+          message: errorMessage,
+          actionLabel: l10n.tryAgain,
+          onRetry: () => unawaited(_load()),
+        ),
       );
     }
     if (tasks.isEmpty) {
-      return AppEmptyState(
-        title: l10n.noTasks,
-        icon: Icons.task_outlined,
-        actionLabel: null,
+      return AppRefreshableState(
+        onRefresh: () => _load(),
+        child: AppEmptyState(
+          title: l10n.noTasks,
+          icon: Icons.task_outlined,
+          actionLabel: null,
+        ),
       );
     }
 

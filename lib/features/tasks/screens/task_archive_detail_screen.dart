@@ -151,67 +151,85 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
       appBar: AppBar(
         title: Text(l10n.archiveDetail),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.archive_outlined),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                archive.title,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${l10n.archiveTask} #${archive.id}',
-                                style: TextStyle(
-                                  color: AppTheme.secondaryText,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.calendar_today, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${l10n.archiveArchived}: $formattedArchivedAt',
-                          style: TextStyle(
-                            color: AppTheme.secondaryText,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (archive.sourceDepartmentId != null) ...[
-                      const SizedBox(height: 4),
+      body: RefreshIndicator(
+        onRefresh: _loadArchive,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Row(
                         children: [
-                          const Icon(Icons.business, size: 16),
+                          const Icon(Icons.archive_outlined),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  archive.title,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${l10n.archiveTask} #${archive.id}',
+                                  style: TextStyle(
+                                    color: AppTheme.secondaryText,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.calendar_today, size: 16),
                           const SizedBox(width: 4),
                           Text(
-                            archive.departmentName,
+                            '${l10n.archiveArchived}: $formattedArchivedAt',
+                            style: TextStyle(
+                              color: AppTheme.secondaryText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (archive.sourceDepartmentId != null) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.business, size: 16),
+                            const SizedBox(width: 4),
+                            Text(
+                              archive.departmentName,
+                              style: TextStyle(
+                                color: AppTheme.secondaryText,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.person_outline, size: 16),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${l10n.archiveArchiver}: ${archive.archiverName}',
                             style: TextStyle(
                               color: AppTheme.secondaryText,
                               fontSize: 12,
@@ -220,195 +238,181 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.person_outline, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${l10n.archiveArchiver}: ${archive.archiverName}',
-                          style: TextStyle(
-                            color: AppTheme.secondaryText,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.archiveDetail,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+              const SizedBox(height: 24),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.archiveDetail,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildInfoRow(
-                      context,
-                      icon: Icons.task_outlined,
-                      label: l10n.archiveStatus,
-                      value: archive.status,
-                    ),
-                    _buildInfoRow(
-                      context,
-                      icon: Icons.star_outlined,
-                      label: l10n.archivePriority,
-                      value: archive.priority,
-                    ),
-                    _buildInfoRow(
-                      context,
-                      icon: Icons.calendar_today_outlined,
-                      label: l10n.archiveCreated,
-                      value: formattedCreatedAt,
-                    ),
-                    if (archive.dueDate != null) ...[
+                      const SizedBox(height: 12),
                       _buildInfoRow(
                         context,
-                        icon: Icons.date_range_outlined,
-                        label: 'Due date',
-                        value: intl.DateFormat.yMMMd()
-                            .format(archive.dueDate!.toLocal()),
+                        icon: Icons.task_outlined,
+                        label: l10n.archiveStatus,
+                        value: archive.status,
+                      ),
+                      _buildInfoRow(
+                        context,
+                        icon: Icons.star_outlined,
+                        label: l10n.archivePriority,
+                        value: archive.priority,
+                      ),
+                      _buildInfoRow(
+                        context,
+                        icon: Icons.calendar_today_outlined,
+                        label: l10n.archiveCreated,
+                        value: formattedCreatedAt,
+                      ),
+                      if (archive.dueDate != null) ...[
+                        _buildInfoRow(
+                          context,
+                          icon: Icons.date_range_outlined,
+                          label: 'Due date',
+                          value: intl.DateFormat.yMMMd()
+                              .format(archive.dueDate!.toLocal()),
+                        ),
+                      ],
+                      _buildInfoRow(
+                        context,
+                        icon: Icons.person_outlined,
+                        label: 'Created by',
+                        value: archive.creatorName,
                       ),
                     ],
-                    _buildInfoRow(
-                      context,
-                      icon: Icons.person_outlined,
-                      label: 'Created by',
-                      value: archive.creatorName,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              if (_history.isNotEmpty) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${l10n.history} (${_history.length})',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ..._history.map((entry) => _buildHistoryEntry(entry)),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            if (_history.isNotEmpty) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${l10n.history} (${_history.length})',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._history.map((entry) => _buildHistoryEntry(entry)),
-                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-            ],
-            if (_assignments.isNotEmpty) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${l10n.archiveAssignments} (${_assignments.length})',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                const SizedBox(height: 24),
+              ],
+              if (_assignments.isNotEmpty) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${l10n.archiveAssignments} (${_assignments.length})',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._assignments.map((assignment) => _buildAssignmentRow(assignment)),
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ..._assignments.map((assignment) => _buildAssignmentRow(assignment)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-            ],
-            if (_comments.isNotEmpty) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${l10n.archiveComments} (${_comments.length})',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                const SizedBox(height: 24),
+              ],
+              if (_comments.isNotEmpty) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${l10n.archiveComments} (${_comments.length})',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._comments.map((comment) => _buildCommentRow(comment)),
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ..._comments.map((comment) => _buildCommentRow(comment)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-            ],
-            if (_attachments.isNotEmpty) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${l10n.archiveAttachments} (${_attachments.length})',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                const SizedBox(height: 24),
+              ],
+              if (_attachments.isNotEmpty) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${l10n.archiveAttachments} (${_attachments.length})',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._attachments.map((attachment) => _buildAttachmentRow(attachment)),
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ..._attachments.map((attachment) => _buildAttachmentRow(attachment)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
+              ],
+              if (_history.isEmpty &&
+                  _assignments.isEmpty &&
+                  _comments.isEmpty &&
+                  _attachments.isEmpty) ...[
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text('No additional details available.'),
+                ),
+              ],
             ],
-            if (_history.isEmpty &&
-                _assignments.isEmpty &&
-                _comments.isEmpty &&
-                _attachments.isEmpty) ...[
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('No additional details available.'),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

@@ -151,13 +151,17 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
                       .fromEnglishSource('Department not found.'),
                 ),
               )
-            : _buildDetails(department),
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: _buildDetails(department),
+              ),
       ),
     );
   }
 
   Widget _buildDetails(Department department) {
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
       children: [
         CircleAvatar(

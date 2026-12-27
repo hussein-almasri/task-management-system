@@ -80,6 +80,33 @@ void main() {
     );
   });
 
+  testWidgets('department details pull-to-refresh reloads through the existing loader', (
+    tester,
+  ) async {
+    final repository = _DepartmentRepository(departments: _departments);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: DepartmentDetailsScreen(
+          departmentId: 7,
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.detailCalls, 1);
+    expect(find.text('Engineering'), findsOneWidget);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    // Exactly one reload through the existing loader; content stays visible.
+    expect(repository.detailCalls, 2);
+    expect(find.text('Engineering'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('department form requires a name and handles backend errors', (
     tester,
   ) async {

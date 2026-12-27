@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../core/widgets/app_filter_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
@@ -121,6 +123,125 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
     }).toList(growable: false);
   }
 
+  int get _activeFilterCount =>
+      (_statusFilter != null ? 1 : 0) +
+      (_priorityFilter != null ? 1 : 0) +
+      (_departmentFilter != null ? 1 : 0);
+
+  /// Opens the organized filter bottom sheet.
+  ///
+  /// The sheet only edits local draft values; archive filters stay
+  /// client-side and are committed through the existing `setState` path on
+  /// Apply, while Reset restores the exact default filter state inside the
+  /// sheet. The department filter keeps its current role guard and options.
+  Future<void> _openFilterSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final applied = (_statusFilter, _priorityFilter, _departmentFilter);
+    var statusFilter = _statusFilter;
+    var priorityFilter = _priorityFilter;
+    var departmentFilter = _departmentFilter;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return AppFilterSheet(
+              title: l10n.filters,
+              sections: [
+                AppFilterSection(
+                  title: l10n.filterSectionStatusPriority,
+                  children: [
+                    DropdownButtonFormField<String?>(
+                      initialValue: statusFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.statusLabel),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(l10n.allStatuses),
+                        ),
+                        ...[
+                          'pending',
+                          'in_progress',
+                          'on_hold',
+                          'completed',
+                          'cancelled',
+                        ].map(
+                          (status) => DropdownMenuItem<String?>(
+                            value: status,
+                            child: Text(status),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => statusFilter = value),
+                    ),
+                    DropdownButtonFormField<String?>(
+                      initialValue: priorityFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.priorityLabel),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(l10n.allPriorities),
+                        ),
+                        ...['low', 'medium', 'high', 'urgent'].map(
+                          (priority) => DropdownMenuItem<String?>(
+                            value: priority,
+                            child: Text(priority),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => priorityFilter = value),
+                    ),
+                  ],
+                ),
+                AppFilterSection(
+                  title: l10n.department,
+                  children: [
+                    DropdownButtonFormField<int?>(
+                      initialValue: departmentFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.department),
+                      items: [
+                        DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text(l10n.allDepartments),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => departmentFilter = value),
+                    ),
+                  ],
+                ),
+              ],
+              onReset: () => setSheetState(() {
+                statusFilter = null;
+                priorityFilter = null;
+                departmentFilter = null;
+              }),
+              onApply: () {
+                Navigator.of(sheetContext).pop();
+                if ((statusFilter, priorityFilter, departmentFilter) == applied) {
+                  return;
+                }
+                if (!mounted) return;
+                setState(() {
+                  _statusFilter = statusFilter;
+                  _priorityFilter = priorityFilter;
+                  _departmentFilter = departmentFilter;
+                });
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -129,25 +250,6 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.archives),
-        actions: [
-          if (_canViewArchives)
-            PopupMenuButton<String>(
-              onSelected: (value) {
-                if (value == 'refresh') {
-                  unawaited(_load());
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                  value: 'refresh',
-                  child: ListTile(
-                    leading: Icon(Icons.refresh),
-                    title: Text('Refresh'),
-                  ),
-                ),
-              ],
-            ),
-        ],
       ),
       body: SafeArea(
         child: Center(
@@ -181,90 +283,28 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
                         },
                       ),
                       const SizedBox(height: 10),
-                      if (_canViewArchives) ...[
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final statusFilter = DropdownButtonFormField<String?>(
-                              initialValue: _statusFilter,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.statusLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text(l10n.allStatuses),
-                                ),
-                                ...['pending', 'in_progress', 'on_hold', 'completed',
-                                    'cancelled'].map(
-                                  (s) => DropdownMenuItem<String?>(
-                                    value: s,
-                                    child: Text(s),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _statusFilter = value),
-                            );
-                            final priorityFilter = DropdownButtonFormField<String?>(
-                              initialValue: _priorityFilter,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.priorityLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text(l10n.allPriorities),
-                                ),
-                                ...['low', 'medium', 'high', 'urgent'].map(
-                                  (p) => DropdownMenuItem<String?>(
-                                    value: p,
-                                    child: Text(p),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _priorityFilter = value),
-                            );
-                            final departmentFilter = DropdownButtonFormField<int?>(
-                              initialValue: _departmentFilter,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.department,
-                              ),
-                              items: [
-                                DropdownMenuItem<int?>(
-                                  value: null,
-                                  child: Text(l10n.allDepartments),
-                                ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _departmentFilter = value),
-                            );
-                            if (constraints.maxWidth < 430) {
-                              return Column(
-                                children: [
-                                  statusFilter,
-                                  const SizedBox(height: 10),
-                                  priorityFilter,
-                                  const SizedBox(height: 10),
-                                  departmentFilter,
-                                ],
-                              );
-                            }
-                            return Row(
+                      if (_canViewArchives)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FilledButton.icon(
+                            onPressed: _openFilterSheet,
+                            icon: const Icon(Icons.tune, size: 18),
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(child: statusFilter),
-                                const SizedBox(width: 10),
-                                Expanded(child: priorityFilter),
-                                const SizedBox(width: 10),
-                                Expanded(child: departmentFilter),
+                                Text(l10n.filters),
+                                if (_activeFilterCount > 0) ...[
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Badge(
+                                    backgroundColor: AppTheme.surface,
+                                    textColor: AppTheme.navy,
+                                    label: Text('$_activeFilterCount'),
+                                  ),
+                                ],
                               ],
-                            );
-                          },
+                            ),
+                          ),
                         ),
-                      ],
                     ],
                   ),
                 ),
@@ -285,17 +325,23 @@ class _TaskArchiveListScreenState extends State<TaskArchiveListScreen> {
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _archives.isEmpty) {
-      return AppErrorState(
-        message: errorMessage,
-        actionLabel: l10n.tryAgain,
-        onRetry: () => unawaited(_load()),
+      return AppRefreshableState(
+        onRefresh: _load,
+        child: AppErrorState(
+          message: errorMessage,
+          actionLabel: l10n.tryAgain,
+          onRetry: () => unawaited(_load()),
+        ),
       );
     }
     if (archives.isEmpty) {
-      return AppEmptyState(
-        title: l10n.emptyArchives,
-        icon: Icons.archive_outlined,
-        actionLabel: null,
+      return AppRefreshableState(
+        onRefresh: _load,
+        child: AppEmptyState(
+          title: l10n.emptyArchives,
+          icon: Icons.archive_outlined,
+          actionLabel: null,
+        ),
       );
     }
 

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
+import '../../../core/widgets/app_filter_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/localized_values.dart';
 import '../../../l10n/localized_error.dart';
@@ -154,6 +155,254 @@ class _TaskListScreenState extends State<TaskListScreen> {
     await _load(page: _taskPage!.currentPage - 1);
   }
 
+  /// Number of non-default filter values currently applied. Search text is
+  /// not counted because it has its own visible field and clear action.
+  int get _activeFilterCount {
+    var count = 0;
+    if (_status != null) count++;
+    if (_priority != null) count++;
+    if (_assignedTo != null) count++;
+    if (_overdue != null) count++;
+    if (_sortBy != null) count++;
+    if (_sortDirection != null) count++;
+    return count;
+  }
+
+  /// Opens the organized filter bottom sheet.
+  ///
+  /// The sheet only edits local draft values that mirror the previous inline
+  /// dropdowns (including the rule that changing a criteria filter resets
+  /// sorting). Nothing is requested until Apply commits the draft through the
+  /// existing [_load] mechanism; Reset restores the exact default filter
+  /// state inside the sheet.
+  Future<void> _openFilterSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final applied = (_status, _priority, _assignedTo, _overdue, _sortBy, _sortDirection);
+    var status = _status;
+    var priority = _priority;
+    var assignedTo = _assignedTo;
+    var overdue = _overdue;
+    var sortBy = _sortBy;
+    var sortDirection = _sortDirection;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return AppFilterSheet(
+              title: l10n.filters,
+              sections: [
+                AppFilterSection(
+                  title: l10n.filterSectionStatusPriority,
+                  children: [
+                    DropdownButtonFormField<TaskStatus?>(
+                      initialValue: status,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.statusLabel),
+                      items: [
+                        DropdownMenuItem<TaskStatus?>(
+                          value: null,
+                          child: Text(l10n.allStatuses),
+                        ),
+                        ...TaskStatus.values.map(
+                          (value) => DropdownMenuItem<TaskStatus?>(
+                            value: value,
+                            child: Text(l10n.taskStatus(value)),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        status = value;
+                        sortBy = null;
+                        sortDirection = null;
+                      }),
+                    ),
+                    DropdownButtonFormField<TaskPriority?>(
+                      initialValue: priority,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.priorityLabel),
+                      items: [
+                        DropdownMenuItem<TaskPriority?>(
+                          value: null,
+                          child: Text(l10n.allPriorities),
+                        ),
+                        ...TaskPriority.values.map(
+                          (value) => DropdownMenuItem<TaskPriority?>(
+                            value: value,
+                            child: Text(l10n.taskPriority(value)),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        priority = value;
+                        sortBy = null;
+                        sortDirection = null;
+                      }),
+                    ),
+                  ],
+                ),
+                AppFilterSection(
+                  title: l10n.filterSectionAssignment,
+                  children: [
+                    DropdownButtonFormField<int?>(
+                      initialValue: assignedTo,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.assignedToLabel),
+                      items: [
+                        DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text(l10n.allEmployees),
+                        ),
+                        ..._employees.map(
+                          (employee) => DropdownMenuItem<int?>(
+                            value: employee.id,
+                            child: Text(employee.displayName),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        assignedTo = value;
+                        sortBy = null;
+                        sortDirection = null;
+                      }),
+                    ),
+                    DropdownButtonFormField<bool?>(
+                      initialValue: overdue,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.overdue),
+                      items: [
+                        DropdownMenuItem<bool?>(
+                          value: null,
+                          child: Text(l10n.allStatuses),
+                        ),
+                        DropdownMenuItem<bool?>(
+                          value: true,
+                          child: Text(l10n.overdue),
+                        ),
+                        DropdownMenuItem<bool?>(
+                          value: false,
+                          child: Text(l10n.notOverdueTasks),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        overdue = value;
+                        sortBy = null;
+                        sortDirection = null;
+                      }),
+                    ),
+                  ],
+                ),
+                AppFilterSection(
+                  title: l10n.filterSectionSorting,
+                  children: [
+                    DropdownButtonFormField<String?>(
+                      initialValue: sortBy,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.sortByLabel),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(l10n.noSorting),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'created_at',
+                          child: Text(l10n.sortCreatedAt),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'due_date',
+                          child: Text(l10n.sortDueDate),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'priority',
+                          child: Text(l10n.sortPriority),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'status',
+                          child: Text(l10n.sortStatus),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'title',
+                          child: Text(l10n.sortTitle),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        sortBy = value;
+                        sortDirection ??= 'asc';
+                      }),
+                    ),
+                    DropdownButtonFormField<String?>(
+                      initialValue: sortDirection,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.sortDirectionLabel),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: 'asc',
+                          child: Text(l10n.ascending),
+                        ),
+                        DropdownMenuItem<String?>(
+                          value: 'desc',
+                          child: Text(l10n.descending),
+                        ),
+                      ],
+                      onChanged: (value) => setSheetState(() {
+                        sortDirection = value;
+                      }),
+                    ),
+                  ],
+                ),
+              ],
+              onReset: () => setSheetState(() {
+                status = null;
+                priority = null;
+                assignedTo = null;
+                overdue = null;
+                sortBy = null;
+                sortDirection = null;
+              }),
+              onApply: () {
+                Navigator.of(sheetContext).pop();
+                final draft = (status, priority, assignedTo, overdue, sortBy, sortDirection);
+                if (draft == applied) return; // no change: avoid a duplicate request
+                _applyFilters(
+                  status: status,
+                  priority: priority,
+                  assignedTo: assignedTo,
+                  overdue: overdue,
+                  sortBy: sortBy,
+                  sortDirection: sortDirection,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// Commits the draft filter values and reloads through the existing
+  /// mechanism (same query parameters, same page reset, same handling).
+  void _applyFilters({
+    required TaskStatus? status,
+    required TaskPriority? priority,
+    required int? assignedTo,
+    required bool? overdue,
+    required String? sortBy,
+    required String? sortDirection,
+  }) {
+    if (!mounted) return;
+    setState(() {
+      _status = status;
+      _priority = priority;
+      _assignedTo = assignedTo;
+      _overdue = overdue;
+      _sortBy = sortBy;
+      _sortDirection = sortDirection;
+    });
+    unawaited(_load());
+  }
+
   Future<void> _openTask(ManagedTask task) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -261,294 +510,26 @@ class _TaskListScreenState extends State<TaskListScreen> {
                         }),
                       ),
                       const SizedBox(height: 10),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final statusFilter = Expanded(
-                            child: DropdownButtonFormField<TaskStatus?>(
-                              initialValue: _status,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context)
-                                    .statusLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<TaskStatus?>(
-                                  value: null,
-                                  child: Text(
-                                    AppLocalizations.of(context).allStatuses,
-                                  ),
-                                ),
-                                ...TaskStatus.values.map(
-                                  (status) => DropdownMenuItem<TaskStatus?>(
-                                    value: status,
-                                    child: Text(
-                                      AppLocalizations.of(context)
-                                          .taskStatus(status),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _status = value);
-                                _sortBy = null;
-                                _sortDirection = null;
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          final priorityFilter = Expanded(
-                            child: DropdownButtonFormField<TaskPriority?>(
-                              initialValue: _priority,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context)
-                                    .priorityLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<TaskPriority?>(
-                                  value: null,
-                                  child: Text(
-                                    AppLocalizations.of(context).allPriorities,
-                                  ),
-                                ),
-                                ...TaskPriority.values.map(
-                                  (priority) => DropdownMenuItem<TaskPriority?>(
-                                    value: priority,
-                                    child: Text(
-                                      AppLocalizations.of(context)
-                                          .taskPriority(priority),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _priority = value);
-                                _sortBy = null;
-                                _sortDirection = null;
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          final assignedToFilter = Expanded(
-                            child: DropdownButtonFormField<int?>(
-                              initialValue: _assignedTo,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context)
-                                    .assignedToLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<int?>(
-                                  value: null,
-                                  child: Text(
-                                    AppLocalizations.of(context).allEmployees,
-                                  ),
-                                ),
-                                ..._employees.map(
-                                  (employee) => DropdownMenuItem<int?>(
-                                    value: employee.id,
-                                    child: Text(employee.displayName),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _assignedTo = value);
-                                _sortBy = null;
-                                _sortDirection = null;
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          final overdueFilter = Expanded(
-                            child: DropdownButtonFormField<bool?>(
-                              initialValue: _overdue,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).overdue,
-                              ),
-                              items: [
-                                DropdownMenuItem<bool?>(
-                                  value: null,
-                                  child: Text(
-                                    AppLocalizations.of(context).allStatuses,
-                                  ),
-                                ),
-                                DropdownMenuItem<bool?>(
-                                  value: true,
-                                  child: Text(AppLocalizations.of(context)
-                                      .overdue),
-                                ),
-                                DropdownMenuItem<bool?>(
-                                  value: false,
-                                  child: Text(AppLocalizations.of(context)
-                                      .notOverdueTasks),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _overdue = value);
-                                _sortBy = null;
-                                _sortDirection = null;
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          final sortByFilter = Expanded(
-                            child: DropdownButtonFormField<String?>(
-                              initialValue: _sortBy,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context)
-                                    .sortByLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text(
-                                    AppLocalizations.of(context).noSorting,
-                                  ),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'created_at',
-                                  child: Text(AppLocalizations.of(context)
-                                      .sortCreatedAt),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'due_date',
-                                  child: Text(AppLocalizations.of(context)
-                                      .sortDueDate),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'priority',
-                                  child: Text(AppLocalizations.of(context)
-                                      .sortPriority),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'status',
-                                  child: Text(AppLocalizations.of(context)
-                                      .sortStatus),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'title',
-                                  child: Text(AppLocalizations.of(context)
-                                      .sortTitle),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _sortBy = value);
-                                _sortDirection ??= 'asc';
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          final sortDirectionFilter = Expanded(
-                            child: DropdownButtonFormField<String?>(
-                              initialValue: _sortDirection,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context)
-                                    .sortDirectionLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: 'asc',
-                                  child: Text(AppLocalizations.of(context)
-                                      .ascending),
-                                ),
-                                DropdownMenuItem<String?>(
-                                  value: 'desc',
-                                  child: Text(AppLocalizations.of(context)
-                                      .descending),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _sortDirection = value);
-                                unawaited(_load());
-                              },
-                            ),
-                          );
-                          if (constraints.maxWidth < 430) {
-                            return Column(
-                              children: [
-                                DropdownButtonFormField<TaskStatus?>(
-                                  initialValue: _status,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context)
-                                        .statusLabel,
-                                  ),
-                                  items: [
-                                    DropdownMenuItem<TaskStatus?>(
-                                      value: null,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .allStatuses,
-                                      ),
-                                    ),
-                                    ...TaskStatus.values.map(
-                                      (status) => DropdownMenuItem<TaskStatus?>(
-                                        value: status,
-                                        child: Text(
-                                          AppLocalizations.of(context)
-                                              .taskStatus(status),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  onChanged: (value) =>
-                                      setState(() => _status = value),
-                                ),
-                                const SizedBox(height: 10),
-                                DropdownButtonFormField<TaskPriority?>(
-                                  initialValue: _priority,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context)
-                                        .priorityLabel,
-                                  ),
-                                  items: [
-                                    DropdownMenuItem<TaskPriority?>(
-                                      value: null,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .allPriorities,
-                                      ),
-                                    ),
-                                    ...TaskPriority.values.map(
-                                      (priority) =>
-                                          DropdownMenuItem<TaskPriority?>(
-                                            value: priority,
-                                            child: Text(
-                                              AppLocalizations.of(context)
-                                                  .taskPriority(priority),
-                                            ),
-                                          ),
-                                    ),
-                                  ],
-                                  onChanged: (value) =>
-                                      setState(() => _priority = value),
-                                ),
-                                const SizedBox(height: 10),
-                                // No Expanded in this branch: RenderFlex gives
-                                // non-flex children an unbounded main axis here,
-                                // and flex children would abort the layout pass.
-                                sortByFilter.child,
-                                const SizedBox(height: 10),
-                                sortDirectionFilter.child,
-                              ],
-                            );
-                          }
-                          return Row(
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilledButton.icon(
+                          onPressed: _openFilterSheet,
+                          icon: const Icon(Icons.tune, size: 18),
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              statusFilter,
-                              const SizedBox(width: 10),
-                              priorityFilter,
-                              assignedToFilter,
-                              overdueFilter,
-                              sortByFilter,
-                              sortDirectionFilter,
+                              Text(AppLocalizations.of(context).filters),
+                              if (_activeFilterCount > 0) ...[
+                                const SizedBox(width: AppSpacing.sm),
+                                Badge(
+                                  backgroundColor: AppTheme.surface,
+                                  textColor: AppTheme.navy,
+                                  label: Text('$_activeFilterCount'),
+                                ),
+                              ],
                             ],
-                          );
-                        },
+                          ),
+                        ),
                       ),
                       if (_status != null ||
                           _priority != null ||
@@ -696,10 +677,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
     final errorMessage = _errorMessage;
     if (errorMessage != null && _tasks.isEmpty) {
-      return AppErrorState(
-        message: errorMessage,
-        actionLabel: AppLocalizations.of(context).tryAgain,
-        onRetry: () => unawaited(_load()),
+      return AppRefreshableState(
+        onRefresh: _load,
+        child: AppErrorState(
+          message: errorMessage,
+          actionLabel: AppLocalizations.of(context).tryAgain,
+          onRetry: () => unawaited(_load()),
+        ),
       );
     }
     if (tasks.isEmpty) {
@@ -709,28 +693,31 @@ class _TaskListScreenState extends State<TaskListScreen> {
           _priority != null ||
           _assignedTo != null ||
           _overdue != null;
-      return AppEmptyState(
-        title: hasFilters
-            ? AppLocalizations.of(context).searchTaskEmpty
-            : AppLocalizations.of(context).noTasks,
-        icon: Icons.task_outlined,
-        actionLabel: hasFilters
-            ? AppLocalizations.of(context).clearFilters
-            : null,
-        onAction: hasFilters
-            ? () {
-                _searchController.clear();
-                setState(() {
-                  _status = null;
-                  _priority = null;
-                  _assignedTo = null;
-                  _overdue = null;
-                  _sortBy = null;
-                  _sortDirection = null;
-                });
-                unawaited(_load());
-              }
-            : null,
+      return AppRefreshableState(
+        onRefresh: _load,
+        child: AppEmptyState(
+          title: hasFilters
+              ? AppLocalizations.of(context).searchTaskEmpty
+              : AppLocalizations.of(context).noTasks,
+          icon: Icons.task_outlined,
+          actionLabel: hasFilters
+              ? AppLocalizations.of(context).clearFilters
+              : null,
+          onAction: hasFilters
+              ? () {
+                  _searchController.clear();
+                  setState(() {
+                    _status = null;
+                    _priority = null;
+                    _assignedTo = null;
+                    _overdue = null;
+                    _sortBy = null;
+                    _sortDirection = null;
+                  });
+                  unawaited(_load());
+                }
+              : null,
+        ),
       );
     }
 

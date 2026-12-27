@@ -8,6 +8,7 @@ import 'package:task_system_management_frontend/features/auth/models/auth_user.d
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 import 'package:task_system_management_frontend/features/users/screens/user_form_screen.dart';
+import 'package:task_system_management_frontend/features/users/screens/user_details_screen.dart';
 import 'package:task_system_management_frontend/features/users/screens/user_list_screen.dart';
 
 void main() {
@@ -369,6 +370,35 @@ void main() {
     expect(action.onPressed, isNull);
     expect(repository.lastStatus, isNull);
   });
+
+  testWidgets('user details pull-to-refresh reloads through the existing loader', (
+    tester,
+  ) async {
+    final repository = _WidgetUserRepository(users: [_employee]);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: UserDetailsScreen(
+          admin: _admin,
+          userId: _employee.id,
+          repository: repository,
+          onLogout: () async {},
+          roles: _roles,
+          departments: _departments,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.getUserCalls, 1);
+    expect(find.text('Jordan Employee'), findsOneWidget);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    // Exactly one reload through the existing loader; content stays visible.
+    expect(repository.getUserCalls, 2);
+    expect(find.text('Jordan Employee'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 const _admin = AuthUser(
@@ -455,6 +485,7 @@ class _WidgetUserRepository implements UserManagementRepository {
   final Object? userLoadError;
   int _userLoadAttempts = 0;
   int _roleLoadAttempts = 0;
+  int getUserCalls = 0;
   UserStatus? lastStatus;
   bool updateCalled = false;
   String? lastPassword;
@@ -478,6 +509,7 @@ class _WidgetUserRepository implements UserManagementRepository {
 
   @override
   Future<ManagedUser> getUser(int id) async {
+    getUserCalls++;
     _requested();
     return users.singleWhere((user) => user.id == id);
   }

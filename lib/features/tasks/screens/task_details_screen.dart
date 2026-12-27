@@ -928,7 +928,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             ? _DetailsMessage(message: _errorMessage!, onRetry: _load)
             : task == null
             ? Center(child: Text(AppLocalizations.of(context).noTaskFound))
-            : _buildDetails(task),
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: _buildDetails(task),
+              ),
       ),
     );
   }
@@ -938,6 +941,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final canChangeStatus = canUpdateTaskStatus(widget.user, task);
     final transitions = taskStatusTransitions[task.status] ?? const [];
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
       children: [
         Text(

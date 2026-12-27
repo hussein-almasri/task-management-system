@@ -969,6 +969,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filters => 'عوامل التصفية';
 
   @override
+  String get filterSectionStatusPriority => 'الحالة والأولوية';
+
+  @override
+  String get filterSectionAssignment => 'التكليف والمواعيد';
+
+  @override
+  String get filterSectionSorting => 'الترتيب';
+
+  @override
   String get fromDate => 'من تاريخ';
 
   @override

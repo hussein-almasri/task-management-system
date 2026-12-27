@@ -449,3 +449,42 @@ class AppErrorState extends StatelessWidget {
     );
   }
 }
+
+/// Wraps a non-scrollable state (empty or error) so the user can pull down
+/// to refresh it with a [RefreshIndicator].
+///
+/// The child keeps its exact appearance: it stays centered inside a
+/// scrollable that fills at least the available height, so the refresh
+/// gesture works even when the content is shorter than the viewport.
+/// [onRefresh] must be the screen's existing load/refresh method.
+class AppRefreshableState extends StatelessWidget {
+  const AppRefreshableState({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxHeight = constraints.maxHeight;
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: maxHeight.isFinite
+                  ? BoxConstraints(minHeight: maxHeight)
+                  : const BoxConstraints(),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -10,7 +10,10 @@ import '../../helpers/localized_material_app.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/core/errors/app_exception.dart';
+import 'package:task_system_management_frontend/core/widgets/app_filter_sheet.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
+import 'package:task_system_management_frontend/l10n/app_localization_config.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
@@ -533,6 +536,12 @@ void main() {
     expect(find.byType(TaskTrashScreen), findsOneWidget);
     expect(find.text('Deleted Tasks'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+
+    // The filter sheet also lays out without overflow on a narrow screen.
+    await _openFilters(tester);
+    expect(find.byType(AppFilterSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('trash screen hides filters for employee on narrow screen', (
@@ -553,6 +562,8 @@ void main() {
     expect(find.byType(TaskTrashScreen), findsOneWidget);
     expect(find.text('Deleted Tasks'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    // Employees keep their existing role visibility: no filter access.
+    expect(find.byIcon(Icons.tune), findsNothing);
   });
 
   testWidgets('archive list screen renders without overflow on narrow screen', (
@@ -573,6 +584,12 @@ void main() {
     expect(find.byType(TaskArchiveListScreen), findsOneWidget);
     expect(find.text('Archives'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+
+    // The filter sheet also lays out without overflow on a narrow screen.
+    await _openFilters(tester);
+    expect(find.byType(AppFilterSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('archive list screen hides filters for employee on narrow screen', (
@@ -593,6 +610,8 @@ void main() {
     expect(find.byType(TaskArchiveListScreen), findsOneWidget);
     expect(find.text('Archives'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    // Employees keep their existing role visibility: no filter access.
+    expect(find.byIcon(Icons.tune), findsNothing);
   });
 
   testWidgets('admin sees edit and delete options on their own comment', (
@@ -801,7 +820,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Open assignedTo dropdown and select employee 13
+    // Open the filter sheet, pick employee 13 in the assignedTo dropdown,
+    // and commit with Apply.
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<int?> &&
@@ -809,8 +830,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jordan Employee').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastAssignedTo, 13);
     expect(repository.lastOverdue, isNull);
@@ -837,7 +858,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Open overdue dropdown and select 'Overdue'
+    // Open the filter sheet, pick 'Overdue', and commit with Apply.
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<bool?> &&
@@ -845,8 +867,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Overdue').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastOverdue, isTrue);
     expect(repository.lastAssignedTo, isNull);
@@ -879,7 +901,8 @@ void main() {
     await tester.pump();
     expect(repository.lastPage, 2);
 
-    // Change filter - should reset to page 1
+    // Change filter through the sheet - should reset to page 1
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<int?> &&
@@ -887,8 +910,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jordan Employee').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastPage, 1);
   });
@@ -914,7 +937,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Set filters
+    // Set filters through the sheet
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<int?> &&
@@ -922,8 +946,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jordan Employee').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     // Go to page 2
     await tester.tap(find.byIcon(Icons.chevron_right).last);
@@ -956,7 +980,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Set filter
+    // Set filter through the sheet
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<int?> &&
@@ -964,8 +989,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jordan Employee').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
     expect(repository.lastAssignedTo, 13);
 
     // Clear all filters
@@ -1031,7 +1056,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Open sortBy dropdown and select 'Title'
+    // Open the sheet, select the sortBy field 'Title', and commit with Apply.
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<String?> &&
@@ -1039,8 +1065,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastSortBy, 'title');
     expect(repository.lastSortDirection, 'asc'); // defaults to asc when sort field selected
@@ -1068,7 +1094,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Select a sort field first
+    // In the sheet, select a sort field first
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<String?> &&
@@ -1076,8 +1103,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     // Now change direction to descending
     await tester.tap(
@@ -1087,8 +1113,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Descending').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastSortBy, 'title');
     expect(repository.lastSortDirection, 'desc');
@@ -1122,7 +1148,8 @@ void main() {
     await tester.pump();
     expect(repository.lastPage, 2);
 
-    // Change sort field - should reset to page 1
+    // Change sort field through the sheet - should reset to page 1
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<String?> &&
@@ -1130,8 +1157,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     expect(repository.lastPage, 1);
   });
@@ -1158,7 +1185,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Set sort
+    // Set sort through the sheet
+    await _openFilters(tester);
     await tester.tap(
       find.byWidgetPredicate((widget) =>
           widget is DropdownButtonFormField<String?> &&
@@ -1166,8 +1194,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
 
     // Go to page 2
     await tester.tap(find.byIcon(Icons.chevron_right).last);
@@ -1176,6 +1204,572 @@ void main() {
 
     expect(repository.lastPage, 2);
     expect(repository.lastSortBy, 'title');
+  });
+
+  testWidgets('filter button opens an organized bottom sheet with existing options', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [_pendingTask]},
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // The crowded inline filters are gone from the screen itself.
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<TaskStatus?>), findsNothing);
+
+    // Tapping the button opens the organized bottom sheet.
+    await _openFilters(tester);
+    expect(find.byType(AppFilterSheet), findsOneWidget);
+    expect(find.text('Status & priority'), findsOneWidget);
+    expect(find.text('Assignment & due dates'), findsOneWidget);
+    expect(find.text('Sorting'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Apply filters'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Clear filters'), findsOneWidget);
+
+    // Every existing filter option is still available.
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskStatus?> &&
+          widget.decoration.labelText == 'Status'),
+    );
+    await tester.pumpAndSettle();
+    // The closed dropdown and the open menu both show the default label,
+    // so match the menu entry (rendered last in the overlay).
+    expect(find.text('All statuses').last, findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('filter button shows the number of active filters', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [_pendingTask]},
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // No active filters -> no badge.
+    expect(find.byType(Badge), findsNothing);
+
+    await _openFilters(tester);
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskStatus?> &&
+          widget.decoration.labelText == 'Status'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('In progress'));
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+    expect(find.byType(Badge), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+
+    await _openFilters(tester);
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskPriority?> &&
+          widget.decoration.labelText == 'Priority'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('High'));
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+    expect(find.byType(Badge), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('reset restores the original default filter state', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [_pendingTask]},
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // Apply a non-default filter first.
+    await _openFilters(tester);
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskStatus?> &&
+          widget.decoration.labelText == 'Status'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('In progress'));
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+    expect(repository.lastStatus, TaskStatus.inProgress);
+    expect(find.byType(Badge), findsOneWidget);
+
+    // Reopen, reset, and apply: the exact default state is restored.
+    await _openFilters(tester);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Clear filters'));
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+    expect(repository.lastStatus, isNull);
+    expect(repository.lastPriority, isNull);
+    expect(repository.lastAssignedTo, isNull);
+    expect(repository.lastOverdue, isNull);
+    expect(repository.lastSortBy, isNull);
+    expect(repository.lastSortDirection, isNull);
+    expect(find.byType(Badge), findsNothing);
+  });
+
+  testWidgets('applying unchanged filters sends no duplicate request and preserves search', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [_pendingTask]},
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField).first, 'quarterly');
+    await tester.pump();
+    await tester.pump();
+    expect(repository.lastSearch, 'quarterly');
+    final callsAfterSearch = repository.callCount;
+
+    // Opening the sheet and applying without any change keeps the search
+    // text intact and avoids a duplicate request.
+    await _openFilters(tester);
+    await _applyFilters(tester);
+    expect(repository.callCount, callsAfterSearch);
+    expect(find.widgetWithText(TextField, 'quarterly'), findsOneWidget);
+    expect(repository.lastSearch, 'quarterly');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trash filter sheet applies filters client-side like before', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(
+      trashedTasks: [
+        _pendingTask,
+        _buildTask(id: 44, title: 'Finished work', status: TaskStatus.completed),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskTrashScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prepare release'), findsOneWidget);
+    expect(find.text('Finished work'), findsOneWidget);
+
+    await _openFilters(tester);
+    expect(find.text('Status & priority'), findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskStatus?> &&
+          widget.decoration.labelText == 'Status'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Completed').last);
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+
+    expect(find.text('Finished work'), findsOneWidget);
+    expect(find.text('Prepare release'), findsNothing);
+    // Trash filters stay client-side: applying them sends no new request.
+    expect(repository.trashedLoadCalls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('archive filter sheet keeps existing options and role visibility', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(
+      archives: [
+        _buildArchive(id: 1, title: 'Old report', priority: 'high'),
+        _buildArchive(id: 2, title: 'Old draft', priority: 'low'),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveListScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Old report'), findsOneWidget);
+    expect(find.text('Old draft'), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+
+    await _openFilters(tester);
+    expect(find.byType(AppFilterSheet), findsOneWidget);
+    expect(find.text('Status & priority'), findsOneWidget);
+    expect(find.text('Department'), findsWidgets);
+
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Priority'),
+    );
+    await tester.pumpAndSettle();
+    // The closed dropdown and the open menu both show the default label,
+    // so match the menu entry (rendered last in the overlay).
+    expect(find.text('All priorities').last, findsOneWidget);
+    expect(find.text('high'), findsOneWidget);
+    await tester.tap(find.text('high'));
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+
+    expect(find.text('Old report'), findsOneWidget);
+    expect(find.text('Old draft'), findsNothing);
+    // Archive filters stay client-side: applying them sends no new request.
+    expect(repository.archivesLoadCalls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('filter sheet renders with RTL alignment in the Arabic locale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizationConfig.delegates,
+        home: TaskListScreen(
+          user: _admin,
+          repository: _TaskRepository(),
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await _openFilters(tester);
+    expect(find.byType(AppFilterSheet), findsOneWidget);
+    expect(
+      tester
+          .widget<Directionality>(find.byType(Directionality).first)
+          .textDirection,
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('task list pull-to-refresh reloads data and preserves search and filters', (
+    tester,
+  ) async {
+    // The fixture matches the applied search + status so the client-side
+    // filter keeps the task visible in the content branch.
+    final matchingTask = _buildTask(
+      id: 45,
+      title: 'Quarterly report',
+      status: TaskStatus.inProgress,
+    );
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [matchingTask]},
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.callCount, 1);
+    expect(find.text('Quarterly report'), findsOneWidget);
+
+    // Establish search + filter state that must survive a refresh.
+    await tester.enterText(find.byType(TextField).first, 'quarterly');
+    await tester.pumpAndSettle();
+    await _openFilters(tester);
+    await tester.tap(
+      find.byWidgetPredicate((widget) =>
+          widget is DropdownButtonFormField<TaskStatus?> &&
+          widget.decoration.labelText == 'Status'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('In progress').last);
+    await tester.pumpAndSettle();
+    await _applyFilters(tester);
+    expect(repository.lastStatus, TaskStatus.inProgress);
+    final callsBeforeRefresh = repository.callCount;
+
+    // Pull down on the (short, single-item) list.
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    // Exactly one reload through the existing loader: no duplicate requests,
+    // no state loss, no exceptions, and the AppBar refresh action is kept.
+    expect(repository.callCount, callsBeforeRefresh + 1);
+    expect(repository.lastSearch, 'quarterly');
+    expect(repository.lastStatus, TaskStatus.inProgress);
+    expect(find.widgetWithText(TextField, 'quarterly'), findsOneWidget);
+    expect(find.text('Quarterly report'), findsOneWidget);
+    expect(find.byTooltip('Refresh tasks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('task list supports pull-to-refresh when the list is empty', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: []},
+      employees: const [],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.callCount, 1);
+    expect(find.text('No tasks found'), findsOneWidget);
+
+    // The empty state is not a ListView; it exposes its own scroll surface.
+    await tester.fling(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 320),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.callCount, 2);
+    expect(find.text('No tasks found'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('task list refresh failure uses the existing error handling', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {1: [_pendingTask]},
+      employees: const [],
+      failFromCall: 2,
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.callCount, 1);
+    expect(find.text('Prepare release'), findsOneWidget);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    // The failed refresh is surfaced through the existing inline error, there
+    // is no false success, and no automatic duplicate retry loop fires.
+    expect(repository.callCount, 2);
+    expect(find.text('Task service unavailable.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('deleted tasks pull-to-refresh reloads and drops the refresh menu', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(trashedTasks: [_pendingTask]);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskTrashScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.trashedLoadCalls, 1);
+    expect(find.text('Prepare release'), findsOneWidget);
+    // The refresh-only overflow menu is gone now that pull-to-refresh exists.
+    expect(find.byIcon(Icons.more_vert), findsNothing);
+
+    // Single-item (short) content still supports the gesture.
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    expect(repository.trashedLoadCalls, 2);
+    expect(find.text('Prepare release'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('deleted tasks support pull-to-refresh when empty', (tester) async {
+    final repository = _TaskRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskTrashScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.trashedLoadCalls, 1);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+
+    await tester.fling(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 320),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.trashedLoadCalls, 2);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('archives pull-to-refresh reloads and drops the refresh menu', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(
+      archives: [_buildArchive(id: 1, title: 'Old report')],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveListScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.archivesLoadCalls, 1);
+    expect(find.text('Old report'), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsNothing);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    expect(repository.archivesLoadCalls, 2);
+    expect(find.text('Old report'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('archives support pull-to-refresh when empty', (tester) async {
+    final repository = _TaskRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskArchiveListScreen(
+          user: _admin,
+          repository: repository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.archivesLoadCalls, 1);
+
+    await tester.fling(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 320),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.archivesLoadCalls, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('task details pull-to-refresh reloads through the existing loader', (
+    tester,
+  ) async {
+    final repository = _TaskRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.getTaskCalls, 1);
+    expect(find.text('Prepare release'), findsOneWidget);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    expect(repository.getTaskCalls, 2);
+    expect(find.text('Prepare release'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('task form renders and submits without layout errors', (
@@ -1305,6 +1899,16 @@ void main() {
       await tester.pump();
 
       expect(find.byType(TaskListScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // The filters now live in the bottom sheet: open it and verify the
+      // controls lay out on a narrow screen without exceptions as well.
+      await _openFilters(tester);
+      expect(find.byType(AppFilterSheet), findsOneWidget);
+      expect(
+        find.byType(DropdownButtonFormField<TaskStatus?>),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -1686,6 +2290,19 @@ void _useNarrowViewport(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+/// Opens the shared filter bottom sheet from a screen's filter button.
+Future<void> _openFilters(WidgetTester tester) async {
+  await tester.tap(find.byIcon(Icons.tune));
+  await tester.pumpAndSettle();
+}
+
+/// Taps the filter sheet's Apply action and lets the screen settle.
+Future<void> _applyFilters(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Apply filters'));
+  await tester.pump();
+  await tester.pump();
+}
+
 const _admin = AuthUser(
   id: 1,
   name: 'Amina Admin',
@@ -1755,6 +2372,37 @@ ManagedTask _buildTask({
     assignments: assignments,
   );
 }
+
+Archive _buildArchive({
+  required int id,
+  required String title,
+  String status = 'completed',
+  String priority = 'medium',
+  int? sourceDepartmentId,
+}) => Archive(
+  id: id,
+  sourceTaskId: id,
+  title: title,
+  description: 'Archived task $id',
+  status: status,
+  priority: priority,
+  dueDate: null,
+  sourceCreatedBy: 1,
+  creatorName: 'Amina Admin',
+  sourceDepartmentId: sourceDepartmentId,
+  departmentName: 'Engineering',
+  taskCreatedAt: null,
+  taskUpdatedAt: null,
+  taskDeletedAt: null,
+  archiverUserId: 1,
+  archiverName: 'Amina Admin',
+  archiverRole: 'admin',
+  archivedAt: DateTime.utc(2026, 4, 15),
+  history: const [],
+  assignments: const [],
+  comments: const [],
+  attachments: const [],
+);
 
 const _employeeRecord = ManagedUser(
   id: 13,
@@ -1871,6 +2519,8 @@ class _TaskRepository implements TaskManagementRepository {
     this.failures = 0,
     List<TaskComment> comments = const [],
     this.attachments = const [],
+    this.trashedTasks = const [],
+    this.archives = const [],
     this.commentFailures = 0,
     this.attachmentFailures = 0,
     this.collaborationError,
@@ -1884,6 +2534,8 @@ class _TaskRepository implements TaskManagementRepository {
   final int failures;
   final List<TaskComment> comments;
   final List<TaskAttachment> attachments;
+  final List<ManagedTask> trashedTasks;
+  final List<Archive> archives;
   int commentFailures;
   int attachmentFailures;
   final ApiException? collaborationError;
@@ -1906,6 +2558,9 @@ class _TaskRepository implements TaskManagementRepository {
   int? lastRemovedTaskId;
   int? lastRemovedUserId;
   int createTaskCalls = 0;
+  int getTaskCalls = 0;
+  int trashedLoadCalls = 0;
+  int archivesLoadCalls = 0;
   String? lastCreatedTitle;
   String? lastCreatedDescription;
   TaskPriority? lastCreatedPriority;
@@ -1937,8 +2592,10 @@ class _TaskRepository implements TaskManagementRepository {
   }
 
   @override
-  Future<ManagedTask> getTask(int id) async =>
-      updatedStatus == null ? task : _withStatus(task, updatedStatus!);
+  Future<ManagedTask> getTask(int id) async {
+    getTaskCalls++;
+    return updatedStatus == null ? task : _withStatus(task, updatedStatus!);
+  }
 
   @override
   Future<List<TaskComment>> getComments(int taskId) async {
@@ -2102,7 +2759,10 @@ class _TaskRepository implements TaskManagementRepository {
     String? search,
     TaskStatus? status,
     TaskPriority? priority,
-  }) async => [];
+  }) async {
+    trashedLoadCalls++;
+    return trashedTasks;
+  }
 
   @override
   Future<List<ManagedTask>> getUpcomingTasks() async => [];
@@ -2113,7 +2773,10 @@ class _TaskRepository implements TaskManagementRepository {
     String? status,
     String? priority,
     int? sourceDepartmentId,
-  }) async => [];
+  }) async {
+    archivesLoadCalls++;
+    return archives;
+  }
 
   @override
   Future<ArchiveDetail> getArchiveDetail(int archiveId) =>
@@ -2160,11 +2823,16 @@ class _FilterCaptureTaskRepository implements TaskManagementRepository {
     required this.pages,
     this.employees = const [],
     this.shouldFail = false,
+    this.failFromCall,
   });
 
   final Map<int, List<ManagedTask>> pages;
   final List<ManagedUser> employees;
   final bool shouldFail;
+
+  /// When set, every call from this number onward fails, letting a test load
+  /// successfully first and then fail a pull-to-refresh.
+  final int? failFromCall;
   int callCount = 0;
   int? lastPage;
   int? lastPerPage;
@@ -2200,6 +2868,9 @@ class _FilterCaptureTaskRepository implements TaskManagementRepository {
     lastSortDirection = sortDirection;
 
     if (shouldFail && callCount == 1) {
+      throw const ApiException('Task service unavailable.', statusCode: 500);
+    }
+    if (failFromCall != null && callCount >= failFromCall!) {
       throw const ApiException('Task service unavailable.', statusCode: 500);
     }
 

@@ -256,7 +256,10 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                       .fromEnglishSource('User not found.'),
                 ),
               )
-            : _buildDetails(_user!),
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: _buildDetails(_user!),
+              ),
       ),
     );
   }
@@ -264,6 +267,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
   Widget _buildDetails(ManagedUser user) {
     final isSelf = user.id == widget.admin.id;
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
       children: [
         CircleAvatar(
