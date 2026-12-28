@@ -7,6 +7,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_design_components.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/english_source_lookup.dart';
 import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
 import '../data/task_management_repository.dart';
@@ -175,10 +176,10 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                               children: [
                                 Text(
                                   archive.title,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(color: AppTheme.navy),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -250,10 +251,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                     children: [
                       Text(
                         l10n.archiveDetail,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: AppTheme.navy),
                       ),
                       const SizedBox(height: 12),
                       _buildInfoRow(
@@ -278,7 +277,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                         _buildInfoRow(
                           context,
                           icon: Icons.date_range_outlined,
-                          label: 'Due date',
+                          label: l10n.dueDate,
                           value: intl.DateFormat.yMMMd()
                               .format(archive.dueDate!.toLocal()),
                         ),
@@ -286,7 +285,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                       _buildInfoRow(
                         context,
                         icon: Icons.person_outlined,
-                        label: 'Created by',
+                        label: l10n.createdBy,
                         value: archive.creatorName,
                       ),
                     ],
@@ -306,10 +305,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                           children: [
                             Text(
                               '${l10n.history} (${_history.length})',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: AppTheme.navy),
                             ),
                           ],
                         ),
@@ -333,10 +330,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                           children: [
                             Text(
                               '${l10n.archiveAssignments} (${_assignments.length})',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: AppTheme.navy),
                             ),
                           ],
                         ),
@@ -360,10 +355,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                           children: [
                             Text(
                               '${l10n.archiveComments} (${_comments.length})',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: AppTheme.navy),
                             ),
                           ],
                         ),
@@ -387,10 +380,8 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                           children: [
                             Text(
                               '${l10n.archiveAttachments} (${_attachments.length})',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: AppTheme.navy),
                             ),
                           ],
                         ),
@@ -406,9 +397,11 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                   _assignments.isEmpty &&
                   _comments.isEmpty &&
                   _attachments.isEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('No additional details available.'),
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.fromEnglishSource('No additional details available.'),
+                  ),
                 ),
               ],
             ],

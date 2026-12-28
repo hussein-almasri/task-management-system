@@ -150,7 +150,11 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
     if (widget.user.role != AppRole.admin) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(_isEditing ? 'Edit department' : 'Create department'),
+          title: Text(
+            AppLocalizations.of(context).fromEnglishSource(
+              _isEditing ? 'Edit department' : 'Create department',
+            ),
+          ),
         ),
         body: Center(
           child: Text(
@@ -164,7 +168,11 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit department' : 'Create department'),
+        title: Text(
+          AppLocalizations.of(context).fromEnglishSource(
+            _isEditing ? 'Edit department' : 'Create department',
+          ),
+        ),
       ),
       body: SafeArea(
         child: Form(
@@ -248,9 +256,9 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                                 ),
                               )
                             : Text(
-                                _isEditing
-                                    ? 'Save changes'
-                                    : 'Create department',
+                                AppLocalizations.of(context).fromEnglishSource(
+                                  _isEditing ? 'Save changes' : 'Create department',
+                                ),
                               ),
                       ),
                     ],

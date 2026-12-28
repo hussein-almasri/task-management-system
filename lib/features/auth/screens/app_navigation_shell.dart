@@ -478,6 +478,11 @@ class _AdminMoreScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
+            // Destructive sign-out follows the reference's red treatment.
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.error,
+              side: const BorderSide(color: AppTheme.errorBorder),
+            ),
             onPressed: onLogout,
             icon: const Icon(Icons.logout),
             label: Text(AppLocalizations.of(context).signOut),
@@ -538,6 +543,11 @@ class _ProfileScreen extends StatelessWidget {
           _LanguageSelector(localeController: localeController),
           const SizedBox(height: 16),
           OutlinedButton.icon(
+            // Destructive sign-out follows the reference's red treatment.
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.error,
+              side: const BorderSide(color: AppTheme.errorBorder),
+            ),
             onPressed: onLogout,
             icon: const Icon(Icons.logout),
             label: Text(AppLocalizations.of(context).signOut),

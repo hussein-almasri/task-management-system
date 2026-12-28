@@ -392,11 +392,24 @@ class _ArchiveListTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: const Icon(Icons.archive_outlined),
-        title: Text(archive.title),
+        title: Text(
+          archive.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppTheme.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         subtitle: Text(
           '${l10n.archiveArchived}: $formattedDate',
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_left
+              : Icons.chevron_right,
+          color: AppTheme.mutedText,
+        ),
         onTap: onTap,
       ),
     );

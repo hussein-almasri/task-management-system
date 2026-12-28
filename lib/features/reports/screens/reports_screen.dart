@@ -660,26 +660,27 @@ class _OverviewGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final items = [
       _OverviewItem(
-        'Total tasks',
+        l10n.totalTasks,
         overview.totalTasks,
         Icons.assignment_outlined,
       ),
-      _OverviewItem('Completed', overview.completedTasks, Icons.task_alt),
-      _OverviewItem('Pending', overview.pendingTasks, Icons.schedule),
-      _OverviewItem('In progress', overview.inProgressTasks, Icons.autorenew),
+      _OverviewItem(l10n.completed, overview.completedTasks, Icons.task_alt),
+      _OverviewItem(l10n.pending, overview.pendingTasks, Icons.schedule),
+      _OverviewItem(l10n.inProgress, overview.inProgressTasks, Icons.autorenew),
       _OverviewItem(
-        'On hold',
+        l10n.onHold,
         overview.onHoldTasks,
         Icons.pause_circle_outline,
       ),
       _OverviewItem(
-        'Cancelled',
+        l10n.cancelled,
         overview.cancelledTasks,
         Icons.cancel_outlined,
       ),
-      _OverviewItem('Overdue', overview.overdueTasks, Icons.warning_amber),
+      _OverviewItem(l10n.overdue, overview.overdueTasks, Icons.warning_amber),
     ];
 
     return LayoutBuilder(

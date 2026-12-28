@@ -127,21 +127,23 @@ class AppTheme {
         ),
     scaffoldBackgroundColor: appBackground,
     textTheme: textTheme,
+    // Dark navy app bar with white title/actions, matching the reference
+    // design's compact enterprise headers across every screen.
     appBarTheme: const AppBarTheme(
-      backgroundColor: surface,
-      foregroundColor: navy,
+      backgroundColor: navy,
+      foregroundColor: surface,
       centerTitle: false,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
-        color: navy,
+        color: surface,
         fontSize: 18,
         fontWeight: FontWeight.w700,
       ),
-      iconTheme: IconThemeData(color: navy),
-      actionsIconTheme: IconThemeData(color: navy),
-      shape: Border(bottom: BorderSide(color: border)),
+      iconTheme: IconThemeData(color: surface),
+      actionsIconTheme: IconThemeData(color: surface),
+      shape: Border(bottom: BorderSide(color: secondaryNavy)),
     ),
     cardTheme: CardThemeData(
       color: surface,

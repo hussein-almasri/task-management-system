@@ -451,6 +451,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
             Tooltip(
               message: AppLocalizations.of(context).createTaskTooltip,
               child: FilledButton.icon(
+                // White surface on the navy app bar keeps the action visible
+                // while preserving the same callback and label.
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.surface,
+                  foregroundColor: AppTheme.navy,
+                ),
                 onPressed: _createTask,
                 icon: const Icon(Icons.add_task, size: 18),
                 label: Text(AppLocalizations.of(context).createTask),
