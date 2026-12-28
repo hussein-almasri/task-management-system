@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/localized_material_app.dart';
 
+import 'package:task_system_management_frontend/core/errors/app_exception.dart';
 import 'package:task_system_management_frontend/core/theme/app_theme.dart';
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
@@ -10,6 +13,7 @@ import 'package:task_system_management_frontend/features/departments/models/depa
 import 'package:task_system_management_frontend/features/reports/data/reports_repository.dart';
 import 'package:task_system_management_frontend/features/reports/models/reports_filters.dart';
 import 'package:task_system_management_frontend/features/reports/models/reports_report.dart';
+import 'package:task_system_management_frontend/features/reports/screens/reports_department_list_screen.dart';
 import 'package:task_system_management_frontend/features/reports/screens/reports_screen.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
@@ -33,6 +37,7 @@ void main() {
     expect(find.text('Total tasks'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('Completed'), findsWidgets);
+    expect(find.text('33%'), findsOneWidget);
     expect(find.text('Status distribution'), findsOneWidget);
     expect(find.text('Priority distribution'), findsOneWidget);
     expect(
@@ -40,20 +45,64 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Department statistics'), findsNothing);
+    expect(find.byTooltip('Sign out'), findsOneWidget);
+
+    // The employee statistics moved to their own drill-down level without
+    // losing any of their values.
+    await tester.ensureVisible(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
     expect(find.text('Morgan Employee'), findsOneWidget);
+    expect(find.text('Assigned tasks: 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Reports & Analytics'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders department and employee breakdown metrics', (
     tester,
   ) async {
-    await _pumpReportsScreen(tester, user: _admin());
+    final repository = await _pumpReportsScreen(tester, user: _admin());
 
+    // Departments list level.
+    await tester.ensureVisible(find.text('Department statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Department statistics'));
+    await tester.pumpAndSettle();
     expect(find.text('Operations'), findsOneWidget);
+    expect(find.text('36.36%'), findsOneWidget);
+    expect(find.text('Total tasks: 12'), findsOneWidget);
+
+    // Department details level.
+    await tester.tap(find.text('Operations'));
+    await tester.pumpAndSettle();
     expect(find.text('Completion rate: 36.36%'), findsOneWidget);
+    expect(find.text('Overdue tasks: 1'), findsOneWidget);
+    expect(find.text('Completed: 4'), findsOneWidget);
+
+    // Department employees level.
+    await tester.ensureVisible(find.text('View department employees'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View department employees'));
+    await tester.pumpAndSettle();
+    expect(find.text('Morgan Employee'), findsOneWidget);
     expect(find.text('Assigned tasks: 5'), findsOneWidget);
+
+    // Employee details level.
+    await tester.tap(find.text('Morgan Employee'));
+    await tester.pumpAndSettle();
     expect(find.text('Responsible tasks: 2'), findsOneWidget);
     expect(find.text('Overdue assigned tasks: 1'), findsOneWidget);
+    expect(find.text('Completed: 2'), findsOneWidget);
+    expect(find.text('40%'), findsOneWidget);
+
+    // The drill-down reuses the already-fetched report: no extra requests.
+    expect(repository.calls, 1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows selectors only for roles allowed to use them', (
@@ -119,17 +168,289 @@ void main() {
       expect(repository.lastFilters!.employeeId, 9);
     },
   );
+
+  testWidgets(
+    'admin sees every authorized department and drills down without extra requests',
+    (tester) async {
+      final repository = await _pumpReportsScreen(
+        tester,
+        user: _admin(),
+        response: _responseWithTwoDepartments(),
+      );
+
+      await tester.ensureVisible(find.text('Department statistics'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Department statistics'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Operations'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
+      expect(find.text('Employees: 1'), findsWidgets);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Support'), findsNothing);
+      expect(repository.calls, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'department manager only sees the authorized department and employees',
+    (tester) async {
+      await _pumpReportsScreen(
+        tester,
+        user: _manager(),
+        response: _responseWithTwoDepartments(),
+      );
+
+      await tester.ensureVisible(find.text('Department statistics'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Department statistics'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Operations'), findsOneWidget);
+      expect(find.text('Support'), findsNothing);
+
+      await tester.tap(find.text('Operations'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('View department employees'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View department employees'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Morgan Employee'), findsOneWidget);
+      expect(find.text('Other Department Employee'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('department employees are scoped to the selected department', (
+    tester,
+  ) async {
+    await _pumpReportsScreen(tester, user: _admin());
+
+    await tester.ensureVisible(find.text('Department statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Department statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Operations'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('View department employees'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View department employees'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Morgan Employee'), findsOneWidget);
+    expect(find.text('Other Department Employee'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('overview pull-to-refresh still reloads the report', (
+    tester,
+  ) async {
+    final repository = await _pumpReportsScreen(tester, user: _admin());
+    expect(repository.calls, 1);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 300), 1000);
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, 2);
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('loading state shows progress until the report arrives', (
+    tester,
+  ) async {
+    final repository = _PendingReportsRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        home: ReportsScreen(
+          user: _admin(),
+          repository: repository,
+          departmentRepository: _FakeDepartmentRepository(),
+          userManagementRepository: _FakeUserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+
+    repository.completeWith(reportsResponse());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('error state offers retry and recovers', (tester) async {
+    final repository = _RetryReportsRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        home: ReportsScreen(
+          user: _admin(),
+          repository: repository,
+          departmentRepository: _FakeDepartmentRepository(),
+          userManagementRepository: _FakeUserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reports temporarily unavailable.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(repository.calls, 1);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(repository.calls, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty employee statistics keep the existing empty message', (
+    tester,
+  ) async {
+    await _pumpReportsScreen(
+      tester,
+      user: _admin(),
+      response: reportsResponse(includeEmployeeStatistics: false),
+    );
+
+    await tester.ensureVisible(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('No employee statistics for the selected filters.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Arabic RTL drill-down renders at 360dp without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpReportsScreen(
+      tester,
+      user: _admin(),
+      locale: const Locale('ar'),
+    );
+
+    expect(
+      Directionality.of(tester.element(find.byType(ReportsScreen))),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byIcon(Icons.apartment));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.apartment));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Operations'), findsOneWidget);
+    expect(
+      Directionality.of(
+        tester.element(find.byType(ReportsDepartmentListScreen)),
+      ),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Operations'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // pageBack() looks up the English 'Back' tooltip, but the tooltip is
+    // localized in Arabic — tap the Material back button directly instead.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      Directionality.of(tester.element(find.byType(ReportsScreen))),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long department and employee names do not overflow at 360dp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpReportsScreen(
+      tester,
+      user: _admin(),
+      response: _responseWithLongNames(),
+    );
+
+    await tester.ensureVisible(find.text('Department statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Department statistics'));
+    await tester.pumpAndSettle();
+    expect(find.text(_longDepartmentName), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(_longDepartmentName));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('View department employees'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View department employees'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Employee statistics'));
+    await tester.pumpAndSettle();
+    expect(find.text(_longEmployeeName), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<_FakeReportsRepository> _pumpReportsScreen(
   WidgetTester tester, {
   required AuthUser user,
   Map<String, dynamic>? response,
+  Locale? locale,
 }) async {
   final repository = _FakeReportsRepository(response ?? reportsResponse());
   await tester.pumpWidget(
     localizedMaterialApp(
       theme: AppTheme.light,
+      locale: locale,
       home: ReportsScreen(
         user: user,
         repository: repository,
@@ -220,4 +541,64 @@ class _FakeUserRepository implements UserManagementRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const _longDepartmentName =
+    'الإدارة العامة لتطوير المنظومة الرقمية والبنية التحتية المتطورة فرط الطول';
+
+const _longEmployeeName =
+    'Mohammed Abdul Rahman Al-Quwwi Al-Mutakammil Al-Thawi Lil-Idarat';
+
+Map<String, dynamic> _responseWithTwoDepartments() {
+  final response = reportsResponse();
+  final data = response['data'] as Map<String, dynamic>;
+  (data['department_statistics'] as List).add(<String, Object>{
+    'department_id': 5,
+    'department_name': 'Support',
+    'total_tasks': 6,
+    'status_counts': <String, int>{
+      'pending': 2,
+      'in_progress': 1,
+      'on_hold': 0,
+      'completed': 3,
+      'cancelled': 0,
+    },
+    'overdue_tasks': 0,
+    'completion_rate': 50,
+  });
+  return response;
+}
+
+Map<String, dynamic> _responseWithLongNames() {
+  final response = reportsResponse();
+  final data = response['data'] as Map<String, dynamic>;
+  (data['department_statistics'] as List).first['department_name'] =
+      _longDepartmentName;
+  (data['employee_statistics'] as List).first['employee_name'] =
+      _longEmployeeName;
+  return response;
+}
+
+class _PendingReportsRepository implements ReportsRepository {
+  final Completer<ReportsReport> _completer = Completer<ReportsReport>();
+
+  void completeWith(Map<String, dynamic> response) {
+    _completer.complete(ReportsReport.fromResponse(response));
+  }
+
+  @override
+  Future<ReportsReport> getReport(ReportsFilters filters) => _completer.future;
+}
+
+class _RetryReportsRepository implements ReportsRepository {
+  int calls = 0;
+
+  @override
+  Future<ReportsReport> getReport(ReportsFilters filters) async {
+    calls++;
+    if (calls == 1) {
+      throw const AppException('Reports temporarily unavailable.');
+    }
+    return ReportsReport.fromResponse(reportsResponse());
+  }
 }

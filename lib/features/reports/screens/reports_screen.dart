@@ -19,6 +19,10 @@ import '../data/reports_repository.dart';
 import '../models/reports_filters.dart';
 import '../models/reports_report.dart';
 import '../state/reports_controller.dart';
+import 'reports_department_details_screen.dart';
+import 'reports_department_list_screen.dart';
+import 'reports_employee_list_screen.dart';
+import 'reports_shared_widgets.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
@@ -208,6 +212,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
 
     final report = state.report!;
+    final l10n = AppLocalizations.of(context);
     return RefreshIndicator(
       onRefresh: _controller.load,
       child: ListView(
@@ -247,71 +252,59 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 20),
                   _buildFilters(state),
                   const SizedBox(height: 20),
-                  _ReportsSection(
-                    title: AppLocalizations.of(context)
-                        .fromEnglishSource('Overview'),
-                    child: _OverviewGrid(overview: report.overview),
+                  ReportSectionCard(
+                    title: l10n.completion,
+                    child: _completionSection(report.overview),
                   ),
                   const SizedBox(height: 16),
-                  _ReportsSection(
-                    title: AppLocalizations.of(context)
-                        .reportStatusDistribution,
-                    child: _DistributionList(
+                  ReportSectionCard(
+                    title: l10n.fromEnglishSource('Overview'),
+                    child: ReportKpiGrid(
+                      items: _overviewItems(report.overview),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ReportSectionCard(
+                    title: l10n.reportStatusDistribution,
+                    child: ReportDistributionList(
                       rows: [
                         for (final status in TaskStatus.values)
-                          _DistributionRow(
-                            label: AppLocalizations.of(context).taskStatus(status),
+                          ReportDistributionRow(
+                            label: l10n.taskStatus(status),
                             count: _statusCount(
                               report.statusDistribution,
                               status,
                             ),
+                            color: reportStatusColor(status),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _ReportsSection(
-                    title: AppLocalizations.of(context)
-                        .reportPriorityDistribution,
-                    child: _DistributionList(
+                  ReportSectionCard(
+                    title: l10n.reportPriorityDistribution,
+                    child: ReportDistributionList(
                       rows: [
                         for (final priority in TaskPriority.values)
-                          _DistributionRow(
-                            label: AppLocalizations.of(context).taskPriority(priority),
+                          ReportDistributionRow(
+                            label: l10n.taskPriority(priority),
                             count: _priorityCount(
                               report.priorityDistribution,
                               priority,
                             ),
+                            color: reportPriorityColor(priority),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _ReportsSection(
-                    title: AppLocalizations.of(context)
-                        .completionTransitions,
-                    subtitle: AppLocalizations.of(context).completionTransitionsDescription,
+                  ReportSectionCard(
+                    title: l10n.completionTransitions,
+                    subtitle: l10n.completionTransitionsDescription,
                     child: _CompletionTrend(points: report.completionTrend),
                   ),
-                  if (report.departmentStatistics != null) ...[
-                    const SizedBox(height: 16),
-                    _ReportsSection(
-                      title: AppLocalizations.of(context)
-                          .departmentStatistics,
-                      child: _DepartmentStatisticsList(
-                        departments: report.departmentStatistics!,
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 16),
-                  _ReportsSection(
-                    title: AppLocalizations.of(context)
-                        .fromEnglishSource('Employee statistics'),
-                    subtitle: AppLocalizations.of(context).currentAssignmentsOnly,
-                    child: _EmployeeStatisticsList(
-                      employees: report.employeeStatistics,
-                    ),
-                  ),
+                  _drillDownRows(report),
                 ],
               ),
             ),
@@ -322,7 +315,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Widget _buildFilters(ReportsState state) {
-    return _ReportsSection(
+    return ReportSectionCard(
       title: AppLocalizations.of(context).fromEnglishSource('Filters'),
       trailing: TextButton.icon(
         onPressed: state.isRefreshing ? null : _resetFilters,
@@ -595,217 +588,233 @@ class _ReportsScreenState extends State<ReportsScreen> {
         )
         .toList(growable: false);
   }
-}
 
-class _ReportsSection extends StatelessWidget {
-  const _ReportsSection({
-    required this.title,
-    required this.child,
-    this.subtitle,
-    this.trailing,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget child;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppTheme.navy,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle!,
-                style: const TextStyle(
-                  color: AppTheme.mutedText,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OverviewGrid extends StatelessWidget {
-  const _OverviewGrid({required this.overview});
-
-  final ReportsOverview overview;
-
-  @override
-  Widget build(BuildContext context) {
+  /// Completion section of the overview: the donut ratio is derived from the
+  /// existing overview counts (completed/total with a zero guard) using the
+  /// same completed/total logic the report exposes as `completion_rate`.
+  Widget _completionSection(ReportsOverview overview) {
     final l10n = AppLocalizations.of(context);
-    final items = [
-      _OverviewItem(
-        l10n.totalTasks,
-        overview.totalTasks,
-        Icons.assignment_outlined,
-      ),
-      _OverviewItem(l10n.completed, overview.completedTasks, Icons.task_alt),
-      _OverviewItem(l10n.pending, overview.pendingTasks, Icons.schedule),
-      _OverviewItem(l10n.inProgress, overview.inProgressTasks, Icons.autorenew),
-      _OverviewItem(
-        l10n.onHold,
-        overview.onHoldTasks,
-        Icons.pause_circle_outline,
-      ),
-      _OverviewItem(
-        l10n.cancelled,
-        overview.cancelledTasks,
-        Icons.cancel_outlined,
-      ),
-      _OverviewItem(l10n.overdue, overview.overdueTasks, Icons.warning_amber),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 820
-            ? 4
-            : constraints.maxWidth >= 520
-            ? 3
-            : 2;
-        final itemWidth = (constraints.maxWidth - (columns - 1) * 10) / columns;
-        return Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final item in items)
-              SizedBox(
-                width: itemWidth,
-                child: _OverviewCard(item: item),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _OverviewItem {
-  const _OverviewItem(this.label, this.count, this.icon);
-
-  final String label;
-  final int count;
-  final IconData icon;
-}
-
-class _OverviewCard extends StatelessWidget {
-  const _OverviewCard({required this.item});
-
-  final _OverviewItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 104),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.inputFill,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(item.icon, color: AppTheme.navy, size: 20),
-          const SizedBox(height: 10),
-          Text(
-            _formatNumber(context, item.count),
+    final ratio = overview.totalTasks == 0
+        ? 0.0
+        : overview.completedTasks / overview.totalTasks;
+    return Row(
+      children: [
+        ReportDonut(
+          value: ratio,
+          color: AppTheme.statusCompleted,
+          size: 124,
+          child: Text(
+            '${(ratio * 100).toStringAsFixed(0)}%',
             style: const TextStyle(
               color: AppTheme.navy,
               fontSize: 22,
               fontWeight: FontWeight.w700,
             ),
           ),
-          Text(
-            item.label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DistributionRow {
-  const _DistributionRow({required this.label, required this.count});
-
-  final String label;
-  final int count;
-}
-
-class _DistributionList extends StatelessWidget {
-  const _DistributionList({required this.rows});
-
-  final List<_DistributionRow> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxCount = rows.fold<int>(
-      0,
-      (maximum, row) => row.count > maximum ? row.count : maximum,
-    );
-    return Column(
-      children: [
-        for (final row in rows) ...[
-          Row(
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  row.label,
-                  style: const TextStyle(
-                    color: AppTheme.navy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
               Text(
-                _formatNumber(context, row.count),
+                l10n.totalTasksMetric(overview.totalTasks),
                 style: const TextStyle(
                   color: AppTheme.navy,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.statusMetric(overview.completedTasks, l10n.completed),
+                style: const TextStyle(
+                  color: AppTheme.statusCompleted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.overdueTasksMetric(overview.overdueTasks),
+                style: TextStyle(
+                  color: overview.overdueTasks > 0
+                      ? AppTheme.error
+                      : AppTheme.mutedText,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 7),
-          LinearProgressIndicator(
-            value: maxCount == 0 ? 0 : row.count / maxCount,
-            minHeight: 7,
-            borderRadius: BorderRadius.circular(8),
-            backgroundColor: AppTheme.border,
-          ),
-          const SizedBox(height: 14),
-        ],
+        ),
       ],
+    );
+  }
+
+  /// The overview KPI tiles with semantic colors (green completed, orange
+  /// pending/waiting, blue in-progress, red overdue).
+  List<ReportKpiItem> _overviewItems(ReportsOverview overview) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      ReportKpiItem(
+        label: l10n.totalTasks,
+        value: overview.totalTasks,
+        icon: Icons.assignment_outlined,
+      ),
+      ReportKpiItem(
+        label: l10n.completed,
+        value: overview.completedTasks,
+        icon: Icons.task_alt,
+        color: AppTheme.statusCompleted,
+      ),
+      ReportKpiItem(
+        label: l10n.pending,
+        value: overview.pendingTasks,
+        icon: Icons.schedule,
+        color: AppTheme.warning,
+      ),
+      ReportKpiItem(
+        label: l10n.inProgress,
+        value: overview.inProgressTasks,
+        icon: Icons.autorenew,
+        color: AppTheme.statusInProgress,
+      ),
+      ReportKpiItem(
+        label: l10n.onHold,
+        value: overview.onHoldTasks,
+        icon: Icons.pause_circle_outline,
+        color: AppTheme.statusOnHold,
+      ),
+      ReportKpiItem(
+        label: l10n.cancelled,
+        value: overview.cancelledTasks,
+        icon: Icons.cancel_outlined,
+        color: AppTheme.statusCancelled,
+      ),
+      ReportKpiItem(
+        label: l10n.overdue,
+        value: overview.overdueTasks,
+        icon: Icons.warning_amber,
+        color: AppTheme.error,
+      ),
+    ];
+  }
+
+  /// Navigation entries to the department and employee drill-down levels.
+  /// The department row is shown only when the report actually contains
+  /// department statistics (the existing visibility rule); the employee row
+  /// is always shown because the report has always displayed employee
+  /// statistics for every role.
+  Widget _drillDownRows(ReportsReport report) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (report.departmentStatistics != null) ...[
+          ReportNavRow(
+            icon: Icons.apartment,
+            title: l10n.departmentStatistics,
+            subtitle: l10n.fromEnglishSource(
+              'Department totals and completion',
+            ),
+            onTap: _openDepartmentReports,
+          ),
+          const SizedBox(height: 12),
+        ],
+        ReportNavRow(
+          icon: Icons.groups_outlined,
+          title: l10n.employeeStatistics,
+          subtitle: l10n.currentAssignmentsOnly,
+          onTap: _openEmployeeReports,
+        ),
+      ],
+    );
+  }
+
+  /// Departments the current user is allowed to browse. The report data is
+  /// already scoped by the backend; for a department manager this additionally
+  /// restricts the presentation to the authorized department so no other
+  /// department can ever be shown.
+  List<DepartmentStatistics> get _visibleDepartments {
+    final departments =
+        _controller.state.report?.departmentStatistics ??
+        const <DepartmentStatistics>[];
+    if (widget.user.role != AppRole.departmentManager) {
+      return departments;
+    }
+    final authorizedDepartmentId = widget.user.department?.id;
+    return departments
+        .where(
+          (department) => department.departmentId == authorizedDepartmentId,
+        )
+        .toList(growable: false);
+  }
+
+  /// Employee count per department derived from the already-loaded user list
+  /// (the same source the existing employee filter uses). Empty while the
+  /// user list is unavailable, in which case no count is displayed.
+  Map<int, int> get _employeeCounts {
+    if (_users.isEmpty) {
+      return const {};
+    }
+    final counts = <int, int>{};
+    for (final user in _users) {
+      final departmentId = user.departmentId;
+      if (departmentId != null) {
+        counts[departmentId] = (counts[departmentId] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  /// Employees of one department from the already-loaded user list.
+  List<ManagedUser> _membersOf(int departmentId) => _users
+      .where((user) => user.departmentId == departmentId)
+      .toList(growable: false);
+
+  void _openDepartmentReports() {
+    final report = _controller.state.report;
+    if (report?.departmentStatistics == null) {
+      return;
+    }
+    final counts = _employeeCounts;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReportsDepartmentListScreen(
+          departments: _visibleDepartments,
+          employeeCounts: counts.isEmpty ? null : counts,
+          onOpenDepartment: _openDepartmentDetails,
+        ),
+      ),
+    );
+  }
+
+  void _openDepartmentDetails(DepartmentStatistics department) {
+    final report = _controller.state.report;
+    if (report == null) {
+      return;
+    }
+    final counts = _employeeCounts;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReportsDepartmentDetailsScreen(
+          department: department,
+          employeeCount: counts[department.departmentId],
+          memberEmployees: _membersOf(department.departmentId),
+          employeeStatistics: report.employeeStatistics,
+        ),
+      ),
+    );
+  }
+
+  void _openEmployeeReports() {
+    final report = _controller.state.report;
+    if (report == null) {
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ReportsEmployeeListScreen(employees: report.employeeStatistics),
+      ),
     );
   }
 }
@@ -843,7 +852,7 @@ class _CompletionTrend extends StatelessWidget {
                 ),
               ),
               Text(
-                _formatNumber(context, point.completionCount),
+                formatReportNumber(context, point.completionCount),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
@@ -858,150 +867,6 @@ class _CompletionTrend extends StatelessWidget {
           const SizedBox(height: 14),
         ],
       ],
-    );
-  }
-}
-
-class _DepartmentStatisticsList extends StatelessWidget {
-  const _DepartmentStatisticsList({required this.departments});
-
-  final List<DepartmentStatistics> departments;
-
-  @override
-  Widget build(BuildContext context) {
-    if (departments.isEmpty) {
-      return Text(
-        AppLocalizations.of(context).fromEnglishSource(
-          'No department statistics for the selected filters.',
-        ),
-        style: TextStyle(color: AppTheme.mutedText),
-      );
-    }
-    return Column(
-      children: [
-        for (var index = 0; index < departments.length; index++) ...[
-          _DepartmentStatisticsCard(department: departments[index]),
-          if (index < departments.length - 1) const SizedBox(height: 10),
-        ],
-      ],
-    );
-  }
-}
-
-class _DepartmentStatisticsCard extends StatelessWidget {
-  const _DepartmentStatisticsCard({required this.department});
-
-  final DepartmentStatistics department;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatisticsCard(
-      title: department.departmentName,
-      lines: [
-        AppLocalizations.of(context).totalTasksMetric(
-          department.totalTasks,
-        ),
-        for (final status in TaskStatus.values)
-          AppLocalizations.of(context).statusMetric(
-            AppLocalizations.of(context).taskStatus(status),
-            department.statusCounts[status] ?? 0,
-          ),
-        AppLocalizations.of(context).overdueTasksMetric(department.overdueTasks),
-        AppLocalizations.of(context).completionRate(
-          department.completionRate.toStringAsFixed(2),
-        ),
-      ],
-    );
-  }
-}
-
-class _EmployeeStatisticsList extends StatelessWidget {
-  const _EmployeeStatisticsList({required this.employees});
-
-  final List<EmployeeStatistics> employees;
-
-  @override
-  Widget build(BuildContext context) {
-    if (employees.isEmpty) {
-      return Text(
-        AppLocalizations.of(
-          context,
-        ).fromEnglishSource('No employee statistics for the selected filters.'),
-        style: TextStyle(color: AppTheme.mutedText),
-      );
-    }
-    return Column(
-      children: [
-        for (var index = 0; index < employees.length; index++) ...[
-          _EmployeeStatisticsCard(employee: employees[index]),
-          if (index < employees.length - 1) const SizedBox(height: 10),
-        ],
-      ],
-    );
-  }
-}
-
-class _EmployeeStatisticsCard extends StatelessWidget {
-  const _EmployeeStatisticsCard({required this.employee});
-
-  final EmployeeStatistics employee;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatisticsCard(
-      title: employee.employeeName,
-      lines: [
-        AppLocalizations.of(context).assignedTasksMetric(employee.assignedTaskCount),
-        AppLocalizations.of(context).responsibleTasksMetric(employee.responsibleTaskCount),
-        for (final status in TaskStatus.values)
-          AppLocalizations.of(context).statusMetric(
-            AppLocalizations.of(context).taskStatus(status),
-            employee.statusCounts[status] ?? 0,
-          ),
-        AppLocalizations.of(context).overdueAssignedTasksMetric(employee.overdueAssignedTasks),
-      ],
-    );
-  }
-}
-
-class _StatisticsCard extends StatelessWidget {
-  const _StatisticsCard({required this.title, required this.lines});
-
-  final String title;
-  final List<String> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.inputFill,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-            style: const TextStyle(
-              color: AppTheme.navy,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          for (final line in lines)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text(
-                line,
-                style: const TextStyle(color: AppTheme.mutedText, height: 1.3),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -1060,11 +925,6 @@ class _DateFilterButton extends StatelessWidget {
     );
   }
 }
-
-String _formatNumber(BuildContext context, num value) =>
-    intl.NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(value);
 
 class _ErrorNotice extends StatelessWidget {
   const _ErrorNotice({required this.message, required this.onRetry});
