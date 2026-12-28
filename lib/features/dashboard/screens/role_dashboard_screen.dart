@@ -21,6 +21,7 @@ import '../../tasks/screens/task_details_screen.dart';
 import '../../tasks/screens/task_form_screen.dart';
 import '../../users/data/user_management_repository.dart';
 import '../../users/screens/user_list_screen.dart';
+import '../widgets/dashboard_presentation.dart';
 
 class RoleDashboardScreen extends StatefulWidget {
   const RoleDashboardScreen({
@@ -162,7 +163,7 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
                   Center(
                     child: ConstrainedBox(
@@ -176,7 +177,7 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                                 ? _createTask
                                 : null,
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                           if (state.isRefreshing)
                             const LinearProgressIndicator(),
                           if (state.status == ReportsStatus.loading &&
@@ -206,7 +207,7 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                               const SizedBox(height: 16),
                             ],
                             _buildKpis(context, state.report!),
-                            const SizedBox(height: 26),
+                            const SizedBox(height: 20),
                             _buildRoleSections(context, state.report!),
                           ],
                         ],
@@ -227,125 +228,103 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
     final l10n = AppLocalizations.of(context);
     final items = switch (widget.user.role) {
       AppRole.admin => [
-        _KpiData(
-          l10n.totalTasks,
-          overview.totalTasks,
-          Icons.task_alt_outlined,
-          AppTheme.navy,
+        DashboardStatItem(
+          label: l10n.totalTasks,
+          value: overview.totalTasks,
+          icon: Icons.task_alt_outlined,
+          color: AppTheme.navy,
         ),
-        _KpiData(
-          l10n.completedLabel,
-          overview.completedTasks,
-          Icons.check_circle_outline,
-          AppTheme.success,
+        DashboardStatItem(
+          label: l10n.completedLabel,
+          value: overview.completedTasks,
+          icon: Icons.check_circle_outline,
+          color: AppTheme.success,
         ),
-        _KpiData(
-          l10n.pendingLabel,
-          overview.pendingTasks,
-          Icons.schedule_outlined,
-          AppTheme.statusPending,
+        DashboardStatItem(
+          label: l10n.pendingLabel,
+          value: overview.pendingTasks,
+          icon: Icons.schedule_outlined,
+          color: AppTheme.statusPending,
         ),
-        _KpiData(
-          l10n.inProgressLabel,
-          overview.inProgressTasks,
-          Icons.autorenew,
-          AppTheme.information,
+        DashboardStatItem(
+          label: l10n.inProgressLabel,
+          value: overview.inProgressTasks,
+          icon: Icons.autorenew,
+          color: AppTheme.information,
         ),
-        _KpiData(
-          l10n.overdueLabel,
-          overview.overdueTasks,
-          Icons.warning_amber_outlined,
-          AppTheme.error,
+        DashboardStatItem(
+          label: l10n.overdueLabel,
+          value: overview.overdueTasks,
+          icon: Icons.warning_amber_outlined,
+          color: AppTheme.error,
         ),
       ],
       AppRole.departmentManager => [
-        _KpiData(
-          l10n.departmentTasks,
-          overview.totalTasks,
-          Icons.task_alt_outlined,
-          AppTheme.navy,
+        DashboardStatItem(
+          label: l10n.departmentTasks,
+          value: overview.totalTasks,
+          icon: Icons.task_alt_outlined,
+          color: AppTheme.navy,
         ),
-        _KpiData(
-          l10n.completedLabel,
-          overview.completedTasks,
-          Icons.check_circle_outline,
-          AppTheme.success,
+        DashboardStatItem(
+          label: l10n.completedLabel,
+          value: overview.completedTasks,
+          icon: Icons.check_circle_outline,
+          color: AppTheme.success,
         ),
-        _KpiData(
-          l10n.pendingLabel,
-          overview.pendingTasks,
-          Icons.schedule_outlined,
-          AppTheme.statusPending,
+        DashboardStatItem(
+          label: l10n.pendingLabel,
+          value: overview.pendingTasks,
+          icon: Icons.schedule_outlined,
+          color: AppTheme.statusPending,
         ),
-        _KpiData(
-          l10n.inProgressLabel,
-          overview.inProgressTasks,
-          Icons.autorenew,
-          AppTheme.information,
+        DashboardStatItem(
+          label: l10n.inProgressLabel,
+          value: overview.inProgressTasks,
+          icon: Icons.autorenew,
+          color: AppTheme.information,
         ),
-        _KpiData(
-          l10n.overdueLabel,
-          overview.overdueTasks,
-          Icons.warning_amber_outlined,
-          AppTheme.error,
+        DashboardStatItem(
+          label: l10n.overdueLabel,
+          value: overview.overdueTasks,
+          icon: Icons.warning_amber_outlined,
+          color: AppTheme.error,
         ),
       ],
       AppRole.employee => [
-        _KpiData(
-          l10n.assignedTasks,
-          overview.totalTasks,
-          Icons.task_alt_outlined,
-          AppTheme.navy,
+        DashboardStatItem(
+          label: l10n.assignedTasks,
+          value: overview.totalTasks,
+          icon: Icons.task_alt_outlined,
+          color: AppTheme.navy,
         ),
-        _KpiData(
-          l10n.pendingLabel,
-          overview.pendingTasks,
-          Icons.schedule_outlined,
-          AppTheme.statusPending,
+        DashboardStatItem(
+          label: l10n.pendingLabel,
+          value: overview.pendingTasks,
+          icon: Icons.schedule_outlined,
+          color: AppTheme.statusPending,
         ),
-        _KpiData(
-          l10n.inProgressLabel,
-          overview.inProgressTasks,
-          Icons.autorenew,
-          AppTheme.information,
+        DashboardStatItem(
+          label: l10n.inProgressLabel,
+          value: overview.inProgressTasks,
+          icon: Icons.autorenew,
+          color: AppTheme.information,
         ),
-        _KpiData(
-          l10n.completedLabel,
-          overview.completedTasks,
-          Icons.check_circle_outline,
-          AppTheme.success,
+        DashboardStatItem(
+          label: l10n.completedLabel,
+          value: overview.completedTasks,
+          icon: Icons.check_circle_outline,
+          color: AppTheme.success,
         ),
-        _KpiData(
-          l10n.overdueLabel,
-          overview.overdueTasks,
-          Icons.warning_amber_outlined,
-          AppTheme.error,
+        DashboardStatItem(
+          label: l10n.overdueLabel,
+          value: overview.overdueTasks,
+          icon: Icons.warning_amber_outlined,
+          color: AppTheme.error,
         ),
       ],
     };
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 960
-            ? 5
-            : constraints.maxWidth >= 600
-            ? 3
-            : constraints.maxWidth < 340
-            ? 1
-            : 2;
-        final width = (constraints.maxWidth - 12 * (columns - 1)) / columns;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (final item in items)
-              SizedBox(
-                width: width,
-                child: _KpiCard(item: item),
-              ),
-          ],
-        );
-      },
-    );
+    return DashboardStatsGrid(items: items);
   }
 
   Widget _buildRoleSections(BuildContext context, ReportsReport report) =>
@@ -357,8 +336,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
 
   Widget _buildAdminSections(BuildContext context, ReportsReport report) {
     final sections = <Widget>[
-      _DistributionSection(
+      DashboardSectionHeader(
         title: AppLocalizations.of(context).statusLabel,
+        icon: Icons.pie_chart_outline,
+      ),
+      const SizedBox(height: 10),
+      _DistributionSection(
         total: report.overview.totalTasks,
         rows: [
           for (final status in TaskStatus.values)
@@ -369,9 +352,13 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 18),
-      _DistributionSection(
+      const SizedBox(height: 16),
+      DashboardSectionHeader(
         title: AppLocalizations.of(context).priorityLabel,
+        icon: Icons.flag_outlined,
+      ),
+      const SizedBox(height: 10),
+      _DistributionSection(
         total: report.overview.totalTasks,
         rows: [
           for (final priority in TaskPriority.values)
@@ -382,16 +369,20 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 26),
-      AppSectionHeader(
+      const SizedBox(height: 20),
+      DashboardSectionHeader(
         title: AppLocalizations.of(context).departments,
         subtitle: AppLocalizations.of(context).companyTaskTotals,
+        icon: Icons.apartment_outlined,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       _DepartmentOverview(items: report.departmentStatistics ?? const []),
-      const SizedBox(height: 26),
-      AppSectionHeader(title: AppLocalizations.of(context).quickActions),
-      const SizedBox(height: 12),
+      const SizedBox(height: 20),
+      DashboardSectionHeader(
+        title: AppLocalizations.of(context).quickActions,
+        icon: Icons.bolt_outlined,
+      ),
+      const SizedBox(height: 10),
       _QuickActions(
         actions: [
           _QuickAction(
@@ -427,8 +418,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _DistributionSection(
+          DashboardSectionHeader(
             title: AppLocalizations.of(context).departmentTaskStatus,
+            icon: Icons.pie_chart_outline,
+          ),
+          const SizedBox(height: 10),
+          _DistributionSection(
             total: report.overview.totalTasks,
             rows: [
               for (final status in TaskStatus.values)
@@ -439,9 +434,13 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 18),
-          _DistributionSection(
+          const SizedBox(height: 16),
+          DashboardSectionHeader(
             title: AppLocalizations.of(context).departmentTaskPriority,
+            icon: Icons.flag_outlined,
+          ),
+          const SizedBox(height: 10),
+          _DistributionSection(
             total: report.overview.totalTasks,
             rows: [
               for (final priority in TaskPriority.values)
@@ -452,16 +451,20 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 26),
-          AppSectionHeader(
+          const SizedBox(height: 20),
+          DashboardSectionHeader(
             title: AppLocalizations.of(context).teamAssignments,
             subtitle: AppLocalizations.of(context).teamAssignmentsDescription,
+            icon: Icons.groups_outlined,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _TeamAssignments(items: report.employeeStatistics),
-          const SizedBox(height: 26),
-          AppSectionHeader(title: AppLocalizations.of(context).quickActions),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
+          DashboardSectionHeader(
+            title: AppLocalizations.of(context).quickActions,
+            icon: Icons.bolt_outlined,
+          ),
+          const SizedBox(height: 10),
           _QuickActions(
             actions: [
               _QuickAction(
@@ -488,11 +491,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSectionHeader(
+          DashboardSectionHeader(
             title: AppLocalizations.of(context).myTasksHeader,
             subtitle: AppLocalizations.of(context).myTasksDescription,
+            icon: Icons.task_alt_outlined,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _EmployeeTaskPreview(
             tasks: _tasks,
             isLoading: _tasksLoading,
@@ -501,7 +505,7 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
             onTaskTap: _openTask,
             onViewAll: widget.onViewTasks,
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 20),
           _UpcomingTasksPreview(
             tasks: _upcomingTasks,
             isLoading: _upcomingLoading,
@@ -510,7 +514,12 @@ class _RoleDashboardScreenState extends State<RoleDashboardScreen> {
             onTaskTap: _openTask,
             onViewAll: widget.onViewTasks,
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 20),
+          DashboardSectionHeader(
+            title: AppLocalizations.of(context).quickActions,
+            icon: Icons.bolt_outlined,
+          ),
+          const SizedBox(height: 10),
           _QuickActions(
             actions: [
               _QuickAction(
@@ -682,100 +691,15 @@ class _DashboardHeader extends StatelessWidget {
       AppRole.employee =>
         '${AppLocalizations.of(context).appRole(user.role)}${user.department == null ? '' : ' · ${user.department!.name}'}',
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppUserAvatar(name: user.name, radius: 20),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).welcomeUser(user.name),
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(
-                          color: AppTheme.navy,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: AppTheme.secondaryText),
-                  ),
-                ],
-              ),
-            ),
-            if (onCreateTask != null) ...[
-              const SizedBox(width: AppSpacing.md),
-              FilledButton.icon(
-                onPressed: onCreateTask,
-                icon: const Icon(Icons.add_task, size: 18),
-                label: Text(AppLocalizations.of(context).createTask),
-              ),
-            ],
-          ],
-        ),
-      ],
+    return DashboardWelcomeHeader(
+      greeting: AppLocalizations.of(context).welcomeUser(user.name),
+      userName: user.name,
+      subtitle: subtitle,
+      actionLabel: AppLocalizations.of(context).createTask,
+      actionIcon: Icons.add_task,
+      onAction: onCreateTask,
     );
   }
-}
-
-class _KpiData {
-  const _KpiData(this.label, this.value, this.icon, this.color);
-  final String label;
-  final int value;
-  final IconData icon;
-  final Color color;
-}
-
-class _KpiCard extends StatelessWidget {
-  const _KpiCard({required this.item});
-  final _KpiData item;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(item.icon, color: item.color, size: 16),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  item.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            intl.NumberFormat.decimalPattern(
-              Localizations.localeOf(context).toLanguageTag(),
-            ).format(item.value),
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: item.color,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _DistributionData {
@@ -786,24 +710,17 @@ class _DistributionData {
 }
 
 class _DistributionSection extends StatelessWidget {
-  const _DistributionSection({
-    required this.title,
-    required this.total,
-    required this.rows,
-  });
-  final String title;
+  const _DistributionSection({required this.total, required this.rows});
   final int total;
   final List<_DistributionData> rows;
 
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 14),
           for (final row in rows) ...[
             Row(
               children: [
@@ -828,10 +745,10 @@ class _DistributionSection extends StatelessWidget {
                 value: total == 0 ? 0 : (row.count / total).clamp(0, 1),
                 color: row.color,
                 backgroundColor: AppTheme.border,
-                minHeight: 7,
+                minHeight: 6,
               ),
             ),
-            if (row != rows.last) const SizedBox(height: 12),
+            if (row != rows.last) const SizedBox(height: 10),
           ],
         ],
       ),
@@ -857,10 +774,10 @@ class _DepartmentOverview extends StatelessWidget {
       children: [
         for (final item in items)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -868,10 +785,10 @@ class _DepartmentOverview extends StatelessWidget {
                       item.departmentName,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Wrap(
-                      spacing: 20,
-                      runSpacing: 8,
+                      spacing: 16,
+                      runSpacing: 6,
                       children: [
                         _InlineMetric(
                           label: AppLocalizations.of(context).tasksLabel,
@@ -984,70 +901,16 @@ class _EmployeeTaskPreview extends StatelessWidget {
       child: Column(
         children: [
           for (final task in tasks.take(4))
-            ListTile(
-              title: Text(
-                task.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        AppStatusBadge(
-                          label: AppLocalizations.of(context)
-                              .taskStatus(task.status),
-                          tone: _statusTone(task.status),
-                        ),
-                        AppPriorityBadge(
-                          label: AppLocalizations.of(context)
-                              .taskPriority(task.priority),
-                          tone: _priorityTone(task.priority),
-                        ),
-                      ],
-                    ),
-                    if (_taskDueLabel(context, task) case final dueLabel?) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            _isOverdue(task)
-                                ? Icons.warning_amber_rounded
-                                : Icons.event_outlined,
-                            size: 15,
-                            color: _isOverdue(task)
-                                ? AppTheme.error
-                                : AppTheme.secondaryText,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            dueLabel,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: _isOverdue(task)
-                                      ? AppTheme.error
-                                      : AppTheme.secondaryText,
-                                  fontWeight: _isOverdue(task)
-                                      ? FontWeight.w700
-                                      : FontWeight.w400,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              trailing: Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-              ),
+            DashboardTaskTile(
+              title: task.title,
+              statusLabel: AppLocalizations.of(context)
+                  .taskStatus(task.status),
+              statusTone: _statusTone(task.status),
+              priorityLabel: AppLocalizations.of(context)
+                  .taskPriority(task.priority),
+              priorityTone: _priorityTone(task.priority),
+              dueLabel: _taskDueLabel(context, task),
+              overdue: _isOverdue(task),
               onTap: () => onTaskTap(task),
             ),
           const Divider(height: 1),
@@ -1097,114 +960,64 @@ class _UpcomingTasksPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading && tasks.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      );
-    }
-    if (errorMessage != null && tasks.isEmpty) {
-      return AppErrorState(message: errorMessage!, onRetry: onRetry);
-    }
-    if (tasks.isEmpty) {
-      return Card(
-        child: AppEmptyState(
-          title: AppLocalizations.of(context).noUpcomingTasks,
-          description: AppLocalizations.of(context).upcomingTasksEmptyDescription,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DashboardSectionHeader(
+          title: AppLocalizations.of(context).upcomingTasks,
+          subtitle: AppLocalizations.of(context).upcomingTasksDescription,
           icon: Icons.schedule_outlined,
-          actionLabel: AppLocalizations.of(context).openMyTasks,
-          onAction: onViewAll,
         ),
-      );
-    }
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSectionHeader(
-            title: AppLocalizations.of(context).upcomingTasks,
-            subtitle: AppLocalizations.of(context).upcomingTasksDescription,
-          ),
-          const SizedBox(height: 12),
-          for (final task in tasks.take(4))
-            ListTile(
-              title: Text(
-                task.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        AppStatusBadge(
-                          label: AppLocalizations.of(context)
-                              .taskStatus(task.status),
-                          tone: _statusTone(task.status),
-                        ),
-                        AppPriorityBadge(
-                          label: AppLocalizations.of(context)
-                              .taskPriority(task.priority),
-                          tone: _priorityTone(task.priority),
-                        ),
-                      ],
-                    ),
-                    if (_taskDueLabel(context, task) case final dueLabel?) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            _isOverdue(task)
-                                ? Icons.warning_amber_rounded
-                                : Icons.event_outlined,
-                            size: 15,
-                            color: _isOverdue(task)
-                                ? AppTheme.error
-                                : AppTheme.secondaryText,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            dueLabel,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                              color: _isOverdue(task)
-                                  ? AppTheme.error
-                                  : AppTheme.secondaryText,
-                              fontWeight: _isOverdue(task)
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
+        const SizedBox(height: 10),
+        if (isLoading && tasks.isEmpty)
+          Card(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          )
+        else if (errorMessage != null && tasks.isEmpty)
+          AppErrorState(message: errorMessage!, onRetry: onRetry)
+        else if (tasks.isEmpty)
+          Card(
+            child: AppEmptyState(
+              title: AppLocalizations.of(context).noUpcomingTasks,
+              description: AppLocalizations.of(context).upcomingTasksEmptyDescription,
+              icon: Icons.schedule_outlined,
+              actionLabel: AppLocalizations.of(context).openMyTasks,
+              onAction: onViewAll,
+            ),
+          )
+        else
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final task in tasks.take(4))
+                  DashboardTaskTile(
+                    title: task.title,
+                    statusLabel: AppLocalizations.of(context)
+                        .taskStatus(task.status),
+                    statusTone: _statusTone(task.status),
+                    priorityLabel: AppLocalizations.of(context)
+                        .taskPriority(task.priority),
+                    priorityTone: _priorityTone(task.priority),
+                    dueLabel: _taskDueLabel(context, task),
+                    overdue: _isOverdue(task),
+                    onTap: () => onTaskTap(task),
+                  ),
+                const Divider(height: 1),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: onViewAll,
+                    child: Text(AppLocalizations.of(context).viewAllTasks),
+                  ),
                 ),
-              ),
-              trailing: Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-              ),
-              onTap: () => onTaskTap(task),
-            ),
-          const Divider(height: 1),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onViewAll,
-              child: Text(AppLocalizations.of(context).viewAllTasks),
+              ],
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

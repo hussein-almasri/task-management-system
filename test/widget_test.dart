@@ -13,6 +13,7 @@ import 'package:task_system_management_frontend/features/auth/models/auth_user.d
 import 'package:task_system_management_frontend/features/auth/state/auth_controller.dart';
 import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
 import 'package:task_system_management_frontend/features/dashboard/models/dashboard_activity.dart';
+import 'package:task_system_management_frontend/features/dashboard/widgets/dashboard_presentation.dart';
 import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
 import 'package:task_system_management_frontend/features/departments/models/department.dart';
 import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
@@ -23,6 +24,7 @@ import 'package:task_system_management_frontend/features/reports/models/reports_
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
+import 'package:task_system_management_frontend/features/tasks/screens/task_form_screen.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
@@ -716,7 +718,626 @@ void main() {
       }
     },
   );
+
+  testWidgets('admin dashboard keeps every original section and action', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        key: const ValueKey<String>('admin-preservation'),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _adminUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Welcome and statistics.
+    expect(find.text('Welcome, Amina Admin'), findsOneWidget);
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('In progress'), findsWidgets);
+    expect(find.text('Overdue'), findsOneWidget);
+
+    // Original sections.
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Priority'), findsOneWidget);
+    expect(find.text('Departments'), findsOneWidget);
+    expect(
+      find.text('Task totals and completion across the company'),
+      findsOneWidget,
+    );
+    expect(find.text('Operations'), findsOneWidget);
+    expect(find.text('Quick actions'), findsOneWidget);
+
+    // Original quick actions.
+    expect(find.text('Create task'), findsWidgets);
+    expect(find.text('Manage users'), findsOneWidget);
+    expect(find.text('Manage departments'), findsOneWidget);
+    expect(find.text('View reports'), findsOneWidget);
+
+    // Admin does not show other roles' sections.
+    expect(find.text('Team assignments'), findsNothing);
+    expect(find.text('My tasks'), findsNothing);
+    expect(find.text('Upcoming tasks'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'manager dashboard keeps department-scoped sections and no admin content',
+    (tester) async {
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('manager-preservation'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: _departmentManagerUser()),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Welcome, statistics and manager sections.
+      expect(find.text('Welcome, Maya Manager'), findsOneWidget);
+      expect(find.text('Department tasks'), findsWidgets);
+      expect(find.text('Department task status'), findsOneWidget);
+      expect(find.text('Department task priority'), findsOneWidget);
+      expect(find.text('Team assignments'), findsOneWidget);
+      expect(find.text('Morgan Employee'), findsOneWidget);
+      expect(find.textContaining('5 assigned'), findsOneWidget);
+      expect(find.text('Quick actions'), findsOneWidget);
+      expect(find.text('Create task'), findsWidgets);
+      expect(find.text('View reports'), findsOneWidget);
+
+      // Department scope: no company-wide or admin-only content.
+      expect(find.text('Total tasks'), findsNothing);
+      expect(find.text('Company-wide overview'), findsNothing);
+      expect(find.text('Manage users'), findsNothing);
+      expect(find.text('Manage departments'), findsNothing);
+      expect(find.text('My tasks'), findsNothing);
+      expect(find.text('Upcoming tasks'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'employee dashboard keeps task previews and no unauthorized actions',
+    (tester) async {
+      final assigned = _dashboardTask(
+        id: 41,
+        title: 'Draft sprint report',
+        priority: TaskPriority.high,
+        dueDate: DateTime.now().add(const Duration(days: 1)),
+      );
+      final upcoming = _dashboardTask(
+        id: 42,
+        title: 'Prepare quarterly review',
+        priority: TaskPriority.urgent,
+        dueDate: DateTime.now().add(const Duration(days: 2)),
+      );
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('employee-preservation'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: _employeeUser()),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _PreviewTaskRepository(
+            tasks: [assigned],
+            upcomingTasks: [upcoming],
+          ),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Welcome, statistics and employee sections.
+      expect(find.text('Welcome, Elias Employee'), findsOneWidget);
+      expect(find.text('Assigned tasks'), findsOneWidget);
+      expect(find.text('My tasks'), findsOneWidget);
+      expect(find.text('Draft sprint report'), findsOneWidget);
+      expect(find.text('Upcoming tasks'), findsOneWidget);
+      expect(find.text('Prepare quarterly review'), findsOneWidget);
+      expect(find.text('View all tasks'), findsWidgets);
+      expect(find.text('Quick actions'), findsOneWidget);
+      expect(find.text('Open my tasks'), findsOneWidget);
+      expect(find.text('View reports'), findsOneWidget);
+
+      // No admin/manager-only sections or unauthorized actions.
+      expect(find.text('Team assignments'), findsNothing);
+      expect(find.text('Departments'), findsNothing);
+      expect(find.text('Manage users'), findsNothing);
+      expect(find.text('Manage departments'), findsNothing);
+      expect(find.text('Company-wide overview'), findsNothing);
+      expect(find.text('Create task'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'admin dashboard quick actions keep their existing destinations',
+    (tester) async {
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('admin-actions'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: _adminUser()),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Manage users'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manage users'));
+      await tester.pumpAndSettle();
+      expect(find.text('No users yet'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Manage departments'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manage departments'));
+      await tester.pumpAndSettle();
+      expect(find.text('No departments yet.'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('View reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View reports'));
+      await tester.pumpAndSettle();
+      expect(find.text('Total tasks'), findsOneWidget);
+
+      await tester.tap(_overviewTabLabel);
+      await tester.pumpAndSettle();
+      expect(find.text('Quick actions'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('admin dashboard Create task opens the existing task form', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        key: const ValueKey<String>('admin-create-task'),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _adminUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create task').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create task').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'manager dashboard quick actions keep their existing destinations',
+    (tester) async {
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('manager-actions'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: _departmentManagerUser()),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _TestTaskRepository(),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Department tasks').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Department tasks').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Search tasks by title'), findsOneWidget);
+
+      await tester.tap(_overviewTabLabel);
+      await tester.pumpAndSettle();
+      expect(find.text('Team assignments'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('View reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View reports'));
+      await tester.pumpAndSettle();
+      expect(find.text('Total tasks'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'employee dashboard previews and quick actions keep their destinations',
+    (tester) async {
+      final assigned = _dashboardTask(
+        id: 51,
+        title: 'Draft sprint report',
+        priority: TaskPriority.medium,
+        dueDate: DateTime.now().add(const Duration(days: 1)),
+      );
+      final upcoming = _dashboardTask(
+        id: 52,
+        title: 'Prepare quarterly review',
+        priority: TaskPriority.high,
+        dueDate: DateTime.now().add(const Duration(days: 2)),
+      );
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('employee-actions'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: _employeeUser()),
+          ),
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _PreviewTaskRepository(
+            tasks: [assigned],
+            upcomingTasks: [upcoming],
+          ),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('View all tasks').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View all tasks').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Search tasks by title'), findsOneWidget);
+
+      await tester.tap(_overviewTabLabel);
+      await tester.pumpAndSettle();
+      expect(find.text('Upcoming tasks'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Open my tasks'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open my tasks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Search tasks by title'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('dashboard pull to refresh still refreshes the overview', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        key: const ValueKey<String>('dashboard-refresh'),
+        authController: AuthController(
+          _TestAuthRepository(restoredUser: _adminUser()),
+        ),
+        adminDashboardRepository: _TestDashboardRepository(0),
+        departmentRepository: _TestDepartmentRepository(),
+        notificationsRepository: _TestNotificationsRepository(),
+        reportsRepository: _TestReportsRepository(),
+        taskManagementRepository: _TestTaskRepository(),
+        userManagementRepository: _TestUserRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.fling(
+      find.byType(ListView).first,
+      const Offset(0, 300),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total tasks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'all three dashboards fit 360dp without overflow and keep the bottom nav',
+    (tester) async {
+      tester.view.physicalSize = const ui.Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final destinations = {
+        AppRole.admin: 7,
+        AppRole.departmentManager: 7,
+        AppRole.employee: 5,
+      };
+
+      for (final user in [
+        _adminUser(),
+        _departmentManagerUser(),
+        _employeeUser(),
+      ]) {
+        await tester.pumpWidget(
+          MyApp(
+            key: ValueKey<String>('360-${user.role.apiName}'),
+            authController: AuthController(
+              _TestAuthRepository(restoredUser: user),
+            ),
+            adminDashboardRepository: _TestDashboardRepository(0),
+            departmentRepository: _TestDepartmentRepository(),
+            notificationsRepository: _TestNotificationsRepository(),
+            reportsRepository: _TestReportsRepository(),
+            taskManagementRepository: _TestTaskRepository(),
+            userManagementRepository: _TestUserRepository(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull, reason: user.role.label);
+        expect(
+          find.byType(NavigationBar),
+          findsOneWidget,
+          reason: user.role.label,
+        );
+        expect(
+          find.byType(NavigationDestination),
+          findsNWidgets(destinations[user.role]!),
+          reason: user.role.label,
+        );
+
+        // Every section stays reachable by scrolling, without overflow.
+        await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: user.role.label);
+        expect(
+          find.byType(NavigationBar),
+          findsOneWidget,
+          reason: user.role.label,
+        );
+
+        await tester.drag(find.byType(ListView).first, const Offset(0, 4000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: user.role.label);
+      }
+    },
+  );
+
+  testWidgets(
+    'RTL dashboards for every role render without overflow at 360dp',
+    (tester) async {
+      tester.view.physicalSize = const ui.Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final user in [
+        _adminUser(),
+        _departmentManagerUser(),
+        _employeeUser(),
+      ]) {
+        final localeController = LocaleController(
+          preferenceStore: MemoryLocalePreferenceStore(),
+          deviceLocale: const Locale('ar'),
+        );
+        await tester.pumpWidget(
+          MyApp(
+            key: ValueKey<String>('ar360-${user.role.apiName}'),
+            authController: AuthController(
+              _TestAuthRepository(restoredUser: user),
+            ),
+            localeController: localeController,
+            adminDashboardRepository: _TestDashboardRepository(0),
+            departmentRepository: _TestDepartmentRepository(),
+            notificationsRepository: _TestNotificationsRepository(),
+            reportsRepository: _TestReportsRepository(),
+            taskManagementRepository: _TestTaskRepository(),
+            userManagementRepository: _TestUserRepository(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final overview = find.text('نظرة عامة').first;
+        expect(overview, findsOneWidget, reason: user.role.label);
+        expect(
+          Directionality.of(tester.element(overview)),
+          TextDirection.rtl,
+          reason: user.role.label,
+        );
+        expect(tester.takeException(), isNull, reason: user.role.label);
+
+        await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: user.role.label);
+        expect(
+          find.byType(NavigationBar),
+          findsOneWidget,
+          reason: user.role.label,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'long Arabic labels and mixed Arabic English content fit at 360dp',
+    (tester) async {
+      tester.view.physicalSize = const ui.Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final user = const AuthUser(
+        id: 7,
+        name: 'أحمد بن محمد عبدالرحمن الأنصاري',
+        email: 'ahmad@example.com',
+        role: AppRole.employee,
+        department: DepartmentProfile(
+          id: 4,
+          name: 'قسم الهندسة والتقنية والمعلوماتية',
+        ),
+      );
+      final assigned = _dashboardTask(
+        id: 61,
+        title: 'مراجعة Release Notes v2.1 وإعداد التقرير النهائي',
+        priority: TaskPriority.urgent,
+        dueDate: DateTime.now().add(const Duration(days: 1)),
+      );
+      final upcoming = _dashboardTask(
+        id: 62,
+        title: 'تحديث وثائق Documentation لمراجعة الأداء الأسبوعية',
+        priority: TaskPriority.high,
+        dueDate: DateTime.now().add(const Duration(days: 2)),
+      );
+      final localeController = LocaleController(
+        preferenceStore: MemoryLocalePreferenceStore(),
+        deviceLocale: const Locale('ar'),
+      );
+
+      await tester.pumpWidget(
+        MyApp(
+          key: const ValueKey<String>('long-arabic'),
+          authController: AuthController(
+            _TestAuthRepository(restoredUser: user),
+          ),
+          localeController: localeController,
+          adminDashboardRepository: _TestDashboardRepository(0),
+          departmentRepository: _TestDepartmentRepository(),
+          notificationsRepository: _TestNotificationsRepository(),
+          reportsRepository: _TestReportsRepository(),
+          taskManagementRepository: _PreviewTaskRepository(
+            tasks: [assigned],
+            upcomingTasks: [upcoming],
+          ),
+          userManagementRepository: _TestUserRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('أحمد بن محمد'), findsOneWidget);
+      expect(find.textContaining('قسم الهندسة'), findsOneWidget);
+      expect(
+        find.text('مراجعة Release Notes v2.1 وإعداد التقرير النهائي'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('تحديث وثائق Documentation لمراجعة الأداء الأسبوعية'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'statistics grid wraps into two columns on phones and three on wide screens',
+    (tester) async {
+      tester.view.physicalSize = const ui.Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const items = [
+        DashboardStatItem(
+          label: 'Metric one',
+          value: 1,
+          icon: Icons.looks_one,
+          color: Colors.blue,
+        ),
+        DashboardStatItem(
+          label: 'Metric two',
+          value: 2,
+          icon: Icons.looks_two,
+          color: Colors.green,
+        ),
+        DashboardStatItem(
+          label: 'Metric three',
+          value: 3,
+          icon: Icons.looks_3,
+          color: Colors.orange,
+        ),
+        DashboardStatItem(
+          label: 'Metric four',
+          value: 4,
+          icon: Icons.looks_4,
+          color: Colors.red,
+        ),
+        DashboardStatItem(
+          label: 'Metric five',
+          value: 5,
+          icon: Icons.looks_5,
+          color: Colors.purple,
+        ),
+      ];
+      Widget grid() => const MaterialApp(
+        home: Scaffold(body: DashboardStatsGrid(items: items)),
+      );
+
+      await tester.pumpWidget(grid());
+      await tester.pumpAndSettle();
+
+      final one = tester.getRect(find.text('Metric one'));
+      final two = tester.getRect(find.text('Metric two'));
+      final three = tester.getRect(find.text('Metric three'));
+      final five = tester.getRect(find.text('Metric five'));
+      expect(one.top, two.top, reason: 'first row holds two columns');
+      expect(one.width, two.width, reason: 'columns share equal width');
+      expect(three.top, greaterThan(one.top), reason: 'third item wraps');
+      expect(five.top, greaterThan(three.top), reason: 'fifth item wraps');
+      expect(tester.takeException(), isNull);
+
+      tester.view.physicalSize = const ui.Size(700, 800);
+      await tester.pumpWidget(grid());
+      await tester.pumpAndSettle();
+
+      final wideOne = tester.getRect(find.text('Metric one'));
+      final wideThree = tester.getRect(find.text('Metric three'));
+      final wideFour = tester.getRect(find.text('Metric four'));
+      expect(wideThree.top, wideOne.top, reason: 'wide rows hold three');
+      expect(wideFour.top, greaterThan(wideOne.top), reason: 'fourth wraps');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
+
+/// The Overview entry of the shell navigation (rail on wide layouts, bottom
+/// bar on phones). Targets the tab itself so it never matches a screen's own
+/// "Overview" section header.
+final Finder _overviewTabLabel = find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is NavigationBar || widget is NavigationRail,
+  ),
+  matching: find.text('Overview'),
+);
 
 class _TestDepartmentRepository implements DepartmentRepository {
   @override
