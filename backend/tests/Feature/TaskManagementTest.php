@@ -1223,6 +1223,211 @@ class TaskManagementTest extends TestCase
         ]);
     }
 
+    public function test_department_manager_receives_notifications_for_department_task_activity(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin-notify@example.test');
+        $manager = $this->createUser('department_manager', $department, 'Manager', 'manager-notify@example.test');
+        $employee = $this->createUser('employee', $department, 'Employee', 'employee-notify@example.test');
+        $task = $this->createTask($admin, $department, 'Manager notification task');
+
+        // Admin assigns the employee to the task.
+        Sanctum::actingAs($admin->load('role'));
+        $this->postJson('/api/tasks/'.$task->id.'/assignments', [
+            'user_ids' => [$employee->id],
+            'responsible_user_id' => $employee->id,
+        ])->assertOk();
+
+        // Employee changes the task status: the manager supervises every task
+        // in their department, so they must be notified alongside the
+        // assignee and the creator.
+        Sanctum::actingAs($employee->load('role'));
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'in_progress'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $manager->id,
+            'type' => 'task_status_changed',
+        ]);
+
+        // Employee comments on the task: the manager must be notified too.
+        $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'Manager should see this'])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $manager->id,
+            'type' => 'task_comment_added',
+        ]);
+
+        // The manager sees exactly their own notifications through the API.
+        Sanctum::actingAs($manager->load('role'));
+        $this->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.unread_count', 2);
+
+        // Read and read-all work for the manager just like for other roles.
+        $managerNotificationId = DB::table('notifications')
+            ->where('task_id', $task->id)
+            ->where('user_id', $manager->id)
+            ->where('type', 'task_status_changed')
+            ->value('id');
+
+        $this->patchJson('/api/notifications/'.$managerNotificationId.'/read')
+            ->assertOk()
+            ->assertJsonPath('data.is_read', true);
+
+        $this->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonPath('meta.unread_count', 1);
+
+        $this->patchJson('/api/notifications/read-all')
+            ->assertOk()
+            ->assertJsonPath('updated_count', 1);
+
+        $this->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonPath('meta.unread_count', 0);
+
+        // Only one record per event exists: no duplicates were created.
+        $this->assertSame(
+            1,
+            DB::table('notifications')
+                ->where('task_id', $task->id)
+                ->where('user_id', $manager->id)
+                ->where('type', 'task_status_changed')
+                ->count(),
+        );
+        $this->assertSame(
+            1,
+            DB::table('notifications')
+                ->where('task_id', $task->id)
+                ->where('user_id', $manager->id)
+                ->where('type', 'task_comment_added')
+                ->count(),
+        );
+    }
+
+    public function test_department_manager_does_not_receive_notifications_for_other_departments_tasks(): void
+    {
+        $engineering = $this->createDepartment('Engineering');
+        $sales = $this->createDepartment('Sales');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin-scope@example.test');
+        $engineeringManager = $this->createUser('department_manager', $engineering, 'Engineering Manager', 'engineering-manager@example.test');
+        $salesManager = $this->createUser('department_manager', $sales, 'Sales Manager', 'sales-manager@example.test');
+        $employee = $this->createUser('employee', $engineering, 'Employee', 'employee-scope@example.test');
+        $task = $this->createTask($admin, $engineering, 'Engineering task');
+
+        Sanctum::actingAs($admin->load('role'));
+        $this->postJson('/api/tasks/'.$task->id.'/assignments', [
+            'user_ids' => [$employee->id],
+            'responsible_user_id' => $employee->id,
+        ])->assertOk();
+
+        Sanctum::actingAs($employee->load('role'));
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'in_progress'])
+            ->assertOk();
+        $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'Scoped comment'])
+            ->assertCreated();
+
+        // The manager of the task's department is notified.
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $engineeringManager->id,
+            'type' => 'task_status_changed',
+        ]);
+
+        // A manager of an unrelated department is never notified.
+        $this->assertDatabaseMissing('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $salesManager->id,
+        ]);
+
+        // The unrelated manager's feed stays empty and scoped to themselves.
+        Sanctum::actingAs($salesManager->load('role'));
+        $this->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonCount(0, 'data')
+            ->assertJsonPath('meta.unread_count', 0);
+    }
+
+    public function test_manager_notified_only_once_and_actor_is_skipped_for_manager_actions(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin-dedupe@example.test');
+        $manager = $this->createUser('department_manager', $department, 'Manager', 'manager-dedupe@example.test');
+        $employee = $this->createUser('employee', $department, 'Employee', 'employee-dedupe@example.test');
+        $task = $this->createTask($admin, $department, 'Dedupe task');
+
+        Sanctum::actingAs($admin->load('role'));
+        $this->postJson('/api/tasks/'.$task->id.'/assignments', [
+            'user_ids' => [$employee->id],
+            'responsible_user_id' => $employee->id,
+        ])->assertOk();
+
+        // When the manager changes the status themselves they are the actor
+        // and must not notify themselves, while the assignee still is notified.
+        Sanctum::actingAs($manager->load('role'));
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'in_progress'])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $manager->id,
+            'type' => 'task_status_changed',
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $employee->id,
+            'type' => 'task_status_changed',
+        ]);
+
+        // When the manager comments they are the actor again: no self
+        // notification, the assignee and creator are notified instead.
+        $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'From the manager'])
+            ->assertCreated();
+
+        $this->assertDatabaseMissing('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $manager->id,
+            'type' => 'task_comment_added',
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $employee->id,
+            'type' => 'task_comment_added',
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $admin->id,
+            'type' => 'task_comment_added',
+        ]);
+
+        // Repeating the same events never duplicates records for the manager.
+        Sanctum::actingAs($employee->load('role'));
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'completed'])
+            ->assertOk();
+
+        $this->assertSame(
+            1,
+            DB::table('notifications')
+                ->where('task_id', $task->id)
+                ->where('user_id', $employee->id)
+                ->where('type', 'task_status_changed')
+                ->count(),
+        );
+        $this->assertSame(
+            1,
+            DB::table('notifications')
+                ->where('task_id', $task->id)
+                ->where('user_id', $manager->id)
+                ->where('type', 'task_status_changed')
+                ->count(),
+        );
+    }
+
     public function test_authorized_users_can_upload_list_and_download_task_attachments(): void
     {
         Storage::fake('local');

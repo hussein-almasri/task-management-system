@@ -42,6 +42,10 @@ class TaskCommentController extends Controller
 
         $recipientIds = $task->taskAssignments()->pluck('user_id')->all();
         $recipientIds[] = $task->created_by;
+        $recipientIds = array_merge(
+            $recipientIds,
+            $this->notificationService->departmentManagerRecipientIds($task),
+        );
         $this->notificationService->notifyRecipients(
             $task,
             $request->user()->id,

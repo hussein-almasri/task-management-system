@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Notification;
+use App\Models\Role;
 use App\Models\Task;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 class NotificationService
 {
@@ -32,5 +35,29 @@ class NotificationService
                 'created_at' => now(),
             ]);
         }
+    }
+
+    /**
+     * Recipient ids of every department manager responsible for the task's
+     * department. Managers supervise all tasks of their department
+     * (see TaskAccess), so they are interested in its activity.
+     *
+     * @return array<int>
+     */
+    public function departmentManagerRecipientIds(Task $task): array
+    {
+        if ($task->department_id === null) {
+            return [];
+        }
+
+        return User::query()
+            ->where('department_id', $task->department_id)
+            ->whereHas(
+                'role',
+                fn (Builder $query) => $query->where('name', Role::DEPARTMENT_MANAGER),
+            )
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 }
