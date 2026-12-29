@@ -23,6 +23,7 @@ import 'reports_department_details_screen.dart';
 import 'reports_department_list_screen.dart';
 import 'reports_employee_list_screen.dart';
 import 'reports_shared_widgets.dart';
+import 'reports_transitions_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
@@ -301,7 +302,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ReportSectionCard(
                     title: l10n.completionTransitions,
                     subtitle: l10n.completionTransitionsDescription,
-                    child: _CompletionTrend(points: report.completionTrend),
+                    child: _TransitionNavRow(
+                      onTap: _openTransitionsScreen,
+                      trendCount: report.completionTrend.length,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _drillDownRows(report),
@@ -787,6 +791,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
+  void _openTransitionsScreen() {
+    final report = _controller.state.report;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (builderContext) => ReportsTransitionsScreen(
+          completionTrend: report?.completionTrend ?? const [],
+          user: widget.user,
+          repository: widget.repository,
+        ),
+      ),
+    );
+  }
+
   void _openDepartmentDetails(DepartmentStatistics department) {
     final report = _controller.state.report;
     if (report == null) {
@@ -955,6 +972,91 @@ class _ErrorNotice extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact navigation row for the Task Status Transitions section in the
+/// reports overview. Tapping opens the dedicated transitions screen.
+class _TransitionNavRow extends StatelessWidget {
+  const _TransitionNavRow({
+    required this.onTap,
+    required this.trendCount,
+  });
+
+  final VoidCallback onTap;
+  final int trendCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final radius = BorderRadius.circular(AppRadius.control);
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: radius,
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppTheme.avatarBackground,
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                ),
+                child: Icon(
+                  Icons.trending_up,
+                  color: AppTheme.navy,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.completionTransitions,
+                      style: const TextStyle(
+                        color: AppTheme.navy,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      trendCount > 0
+                          ? l10n.fromEnglishSource('Recorded completion transitions')
+                          : l10n.noCompletionTransitions,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                isRtl ? Icons.chevron_left : Icons.chevron_right,
+                color: AppTheme.mutedText,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

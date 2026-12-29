@@ -1557,4 +1557,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordResetSuccess =>
       'Your password has been reset successfully. Please sign in with your new password.';
+
+  @override
+  String transitionsForDate(Object dateKey) {
+    return 'Transitions for $dateKey';
+  }
+
+  @override
+  String transitionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# transitions',
+      one: '1 transition',
+    );
+    return '$_temp0 on this date';
+  }
+
+  @override
+  String get transitionsDescription =>
+      'These records show tasks that transitioned to completed status on this date.';
+
+  @override
+  String get applyButton => 'Apply';
+
+  @override
+  String get invalidDateRange => 'From date must be on or before To date.';
+
+  @override
+  String tasksCompletedOnDate(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# tasks were completed',
+      one: '1 task was completed',
+    );
+    return '$_temp0 on this day.';
+  }
 }

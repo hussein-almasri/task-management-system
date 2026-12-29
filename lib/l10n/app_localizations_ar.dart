@@ -1534,4 +1534,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get passwordResetSuccess =>
       'تم إعادة تعيين كلمة المرور بنجاح. يُرجى تسجيل الدخول باستخدام كلمة المرور الجديدة.';
+
+  @override
+  String transitionsForDate(Object dateKey) {
+    return 'انتقالات في $dateKey';
+  }
+
+  @override
+  String transitionsCount(num count) {
+    return '$count انتقال في هذا التاريخ';
+  }
+
+  @override
+  String get transitionsDescription =>
+      'تُظهر هذه السجلات المهام التي انتقلت إلى حالة الإنجاز في هذا التاريخ.';
+
+  @override
+  String get applyButton => 'تطبيق';
+
+  @override
+  String get invalidDateRange =>
+      'يجب أن يكون تاريخ البدء في أو قبل تاريخ الانتهاء.';
+
+  @override
+  String tasksCompletedOnDate(num count) {
+    return 'تم إنجاز $count مهمة في هذا اليوم.';
+  }
 }

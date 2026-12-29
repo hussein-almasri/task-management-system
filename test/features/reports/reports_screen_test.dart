@@ -15,6 +15,7 @@ import 'package:task_system_management_frontend/features/reports/models/reports_
 import 'package:task_system_management_frontend/features/reports/models/reports_report.dart';
 import 'package:task_system_management_frontend/features/reports/screens/reports_department_list_screen.dart';
 import 'package:task_system_management_frontend/features/reports/screens/reports_screen.dart';
+import 'package:task_system_management_frontend/features/reports/screens/reports_transitions_screen.dart';
 import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
 import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
 
@@ -436,6 +437,305 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen opens with MaterialLocalizations available in Arabic RTL', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('ar', 'AE'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 3),
+            CompletionTrendPoint(period: '2026-01-16', completionCount: 2),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Screen opens without Localization exception
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.byType(AppBar), findsOneWidget);
+
+    // DropdownButtonFormField builds without MaterialLocalizations exception
+    expect(find.byType(DropdownButtonFormField<String>), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows actual completion count for a date in Arabic RTL', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('ar', 'AE'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 5),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Screen opens without Localization exception
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tap the date row to open the date details dialog
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    // Dialog shows the date
+    expect(find.text('انتقالات في 2026-01-15'), findsOneWidget);
+
+    // Dialog shows actual count: "تم إنجاز 5 مهمة في هذا اليوم."
+    expect(find.textContaining('5'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows actual completion count for a date in English LTR', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 5),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Screen opens without Localization exception
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tap the date row to open the date details dialog
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    // Dialog shows the date
+    expect(find.textContaining('Transitions for'), findsWidgets);
+
+    // Dialog shows actual count: "5 tasks were completed on this day."
+    expect(find.textContaining('5'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows zero tasks for a date with no completions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Screen shows no transitions message when no data
+    expect(find.text('No recorded completion transitions for this period.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows count 0 for a date with completionCount 0', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 0),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-15'), findsOneWidget);
+    expect(find.textContaining('0'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows count 1 for a date with completionCount 1', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 1),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-15'), findsOneWidget);
+    expect(find.textContaining('1'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows count 5 for a date with completionCount 5', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 5),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-15'), findsOneWidget);
+    expect(find.textContaining('5'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows count 5 for two records same date counts 2+3', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 2),
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 3),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-15'), findsOneWidget);
+    expect(find.textContaining('5'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transitions screen shows different counts for different dates', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en', 'US'),
+        home: ReportsTransitionsScreen(
+          completionTrend: const [
+            CompletionTrendPoint(period: '2026-01-15', completionCount: 3),
+            CompletionTrendPoint(period: '2026-01-16', completionCount: 7),
+            CompletionTrendPoint(period: '2026-01-17', completionCount: 0),
+          ],
+          user: _admin(),
+          repository: _FakeReportsRepository(reportsResponse()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tap date 2026-01-15 -> expect count 3
+    expect(find.text('15'), findsWidgets);
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-15'), findsOneWidget);
+    expect(find.textContaining('3'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // Close the dialog
+    await tester.tap(find.text('Close').first);
+    await tester.pumpAndSettle();
+
+    // Tap date 2026-01-16 -> expect count 7
+    expect(find.text('16'), findsWidgets);
+    await tester.tap(find.text('16').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-16'), findsOneWidget);
+    expect(find.textContaining('7'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // Close the dialog
+    await tester.tap(find.text('Close').first);
+    await tester.pumpAndSettle();
+
+    // Tap date 2026-01-17 -> expect count 0
+    expect(find.text('17'), findsWidgets);
+    await tester.tap(find.text('17').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transitions for 2026-01-17'), findsOneWidget);
+    expect(find.textContaining('0'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

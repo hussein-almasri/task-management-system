@@ -739,5 +739,25 @@
   "confirmPassword": "Confirm password",
   "passwordsDoNotMatch": "Passwords do not match.",
   "resetPasswordButton": "Reset password",
-  "passwordResetSuccess": "Your password has been reset successfully. Please sign in with your new password."
+  "passwordResetSuccess": "Your password has been reset successfully. Please sign in with your new password.",
+  "transitionsForDate": "Transitions for {dateKey}",
+  "@@transitionsForDate": {
+    "placeholders": {
+      "dateKey": {
+        "type": "String"
+      }
+    }
+  },
+  "transitionsCount": "{count, plural, =1 {1 transition} other {# transitions}} on this date",
+  "@@transitionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transitionsDescription": "These records show tasks that transitioned to completed status on this date.",
+  "applyButton": "Apply",
+  "invalidDateRange": "From date must be on or before To date.",
+  "tasksCompletedOnDate": "{count, plural, =1 {1 task was completed} other {# tasks were completed}} on this day."
 }

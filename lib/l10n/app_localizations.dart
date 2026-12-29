@@ -2941,6 +2941,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password has been reset successfully. Please sign in with your new password.'**
   String get passwordResetSuccess;
+
+  /// No description provided for @transitionsForDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Transitions for {dateKey}'**
+  String transitionsForDate(Object dateKey);
+
+  /// No description provided for @transitionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 transition} other {# transitions}} on this date'**
+  String transitionsCount(num count);
+
+  /// No description provided for @transitionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'These records show tasks that transitioned to completed status on this date.'**
+  String get transitionsDescription;
+
+  /// No description provided for @applyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyButton;
+
+  /// No description provided for @invalidDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From date must be on or before To date.'**
+  String get invalidDateRange;
+
+  /// No description provided for @tasksCompletedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 task was completed} other {# tasks were completed}} on this day.'**
+  String tasksCompletedOnDate(num count);
 }
 
 class _AppLocalizationsDelegate
