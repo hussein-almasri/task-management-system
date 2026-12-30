@@ -1,133 +1,414 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:material_ui/material_ui.dart';
+import '../../../helpers/localized_material_app.dart';
+
+import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
+import 'package:task_system_management_frontend/features/auth/screens/app_navigation_shell.dart';
+import 'package:task_system_management_frontend/core/localization/locale_controller.dart';
+import 'package:task_system_management_frontend/features/dashboard/data/admin_dashboard_repository.dart';
+import 'package:task_system_management_frontend/features/dashboard/models/dashboard_activity.dart';
+import 'package:task_system_management_frontend/features/departments/data/department_repository.dart';
+import 'package:task_system_management_frontend/features/departments/models/department.dart';
+import 'package:task_system_management_frontend/features/notifications/data/notifications_repository.dart';
+import 'package:task_system_management_frontend/features/notifications/models/task_notification.dart';
+import 'package:task_system_management_frontend/features/reports/data/reports_repository.dart';
+import 'package:task_system_management_frontend/features/reports/models/reports_filters.dart';
+import 'package:task_system_management_frontend/features/reports/models/reports_report.dart';
+import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
+import 'package:task_system_management_frontend/features/tasks/models/task.dart';
+import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
+import 'package:task_system_management_frontend/features/users/models/managed_user.dart';
+import 'package:task_system_management_frontend/features/users/data/user_management_repository.dart';
+import 'package:task_system_management_frontend/core/errors/app_exception.dart';
+
+// Captures RenderFlex "overflowed by N pixels" messages from debugPrint.
+// RenderFlex overflow does not throw an exception, so debugPrint is the only
+// reliable way to assert that no label clipping/layout overflow occurs.
+class _OverflowCapture {
+  final List<String> messages = <String>[];
+  void Function(String?, {int? wrapWidth})? _previous;
+
+  void start() {
+    _previous = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) {
+        messages.add(message);
+      }
+      _previous?.call(message, wrapWidth: wrapWidth);
+    };
+  }
+
+  void stop() {
+    debugPrint = _previous!;
+  }
+}
+
+Future<_ShellHarness> _pumpShell(
+  WidgetTester tester, {
+  required Locale locale,
+  required double width,
+  required double height,
+}) async {
+  final capture = _OverflowCapture()..start();
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(capture.stop);
+
+  await tester.pumpWidget(
+    localizedMaterialApp(
+      locale: locale,
+      home: AppNavigationShell(
+        user: _admin,
+        adminDashboardRepository: _StubAdminDashboardRepository(),
+        departmentRepository: _StubDepartmentRepository(),
+        notificationsRepository: _StubNotificationsRepository(),
+        taskManagementRepository: _StubTaskManagementRepository(),
+        userManagementRepository: _StubUserManagementRepository(),
+        reportsRepository: _StubReportsRepository(),
+        onLogout: () async {},
+        localeController: LocaleController(
+          preferenceStore: MemoryLocalePreferenceStore(),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return _ShellHarness(capture);
+}
+
+class _ShellHarness {
+  final _OverflowCapture capture;
+  _ShellHarness(this.capture);
+
+  List<String> get overflowMessages =>
+      capture.messages.where((m) => m.contains('overflowed')).toList();
+}
+
+final _admin = AuthUser(
+  id: 1,
+  name: 'Amina Admin',
+  email: 'admin@example.test',
+  role: AppRole.admin,
+  department: null,
+);
 
 void main() {
-  group('bottom navigation layout', () {
-    testWidgets(
-      'shows all seven destination labels without overflow at 360dp English',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+  group('bottom navigation shell (English LTR)', () {
+    testWidgets('no label overflow at 360dp LTR', (tester) async {
+      final shell = await _pumpShell(
+        tester,
+        locale: const Locale('en'),
+        width: 360,
+        height: 800,
+      );
 
-        await tester.pumpWidget(
-          MaterialApp(home: _BottomNavBar(english: true)),
-        );
-        await tester.pumpAndSettle();
+      debugPrint('EN nav overflow messages: ${shell.overflowMessages}');
 
-        // No RenderFlex overflow/layout exception on the narrow screen.
-        expect(tester.takeException(), isNull);
+      // No RenderFlex overflow on the narrow English screen.
+      expect(shell.overflowMessages, isEmpty);
 
-        // All seven destination names remain present and readable.
-        expect(find.text('Overview'), findsOneWidget);
-        expect(find.text('Tasks'), findsOneWidget);
-        expect(find.text('Deleted Tasks'), findsOneWidget);
-        expect(find.text('Reports'), findsOneWidget);
-        expect(find.text('Notifications'), findsOneWidget);
-        expect(find.text('More'), findsOneWidget);
-        expect(find.text('Archives'), findsOneWidget);
-      },
-    );
+      // All seven destination names remain present and readable.
+      expect(find.text('Overview'), findsAtLeastNWidgets(1));
+      expect(find.text('Tasks'), findsOneWidget);
+      expect(find.text('Deleted Tasks'), findsOneWidget);
+      expect(find.text('Reports'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('More'), findsOneWidget);
+      expect(find.text('Archives'), findsOneWidget);
+    });
 
-    testWidgets(
-      'shows all seven destination labels without overflow at 360dp Arabic RTL',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets('no label overflow at a wider phone width', (tester) async {
+      final shell = await _pumpShell(
+        tester,
+        locale: const Locale('en'),
+        width: 800,
+        height: 1200,
+      );
 
-        await tester.pumpWidget(
-          MaterialApp(home: _BottomNavBar(english: false)),
-        );
-        await tester.pumpAndSettle();
+      debugPrint('EN wide nav overflow messages: ${shell.overflowMessages}');
 
-        // No RenderFlex overflow/layout exception on the narrow Arabic screen.
-        expect(tester.takeException(), isNull);
+      expect(shell.overflowMessages, isEmpty);
+      expect(find.text('Deleted Tasks'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Archives'), findsOneWidget);
+    });
+  });
 
-        // Arabic destination names remain present.
-        expect(find.text('نظرة عامة'), findsOneWidget);
-        expect(find.text('المهام'), findsOneWidget);
-        expect(find.text('المهام المحذوفة'), findsOneWidget);
-        expect(find.text('التقارير'), findsOneWidget);
-        expect(find.text('الإشعارات'), findsOneWidget);
-        expect(find.text('المزيد'), findsOneWidget);
-        expect(find.text('الأرشيفات'), findsOneWidget);
-      },
-    );
+  group('bottom navigation shell (Arabic RTL)', () {
+    testWidgets('no label overflow and unchanged at 360dp RTL', (
+      tester,
+    ) async {
+      final shell = await _pumpShell(
+        tester,
+        locale: const Locale('ar'),
+        width: 360,
+        height: 800,
+      );
 
-    testWidgets(
-      'shows all seven destination labels at a wider phone width',
-      (tester) async {
-        tester.view.physicalSize = const Size(800, 1200);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+      debugPrint('AR nav overflow messages: ${shell.overflowMessages}');
 
-        await tester.pumpWidget(
-          MaterialApp(home: _BottomNavBar(english: true)),
-        );
-        await tester.pumpAndSettle();
+      // No RenderFlex overflow on the narrow Arabic screen.
+      expect(shell.overflowMessages, isEmpty);
 
-        expect(tester.takeException(), isNull);
-
-        expect(find.text('Overview'), findsOneWidget);
-        expect(find.text('Tasks'), findsOneWidget);
-        expect(find.text('Deleted Tasks'), findsOneWidget);
-        expect(find.text('Reports'), findsOneWidget);
-        expect(find.text('Notifications'), findsOneWidget);
-        expect(find.text('More'), findsOneWidget);
-        expect(find.text('Archives'), findsOneWidget);
-      },
-    );
+      // Arabic destination names remain present (layout unchanged).
+      expect(find.text('نظرة عامة'), findsAtLeastNWidgets(1));
+      expect(find.text('المهام'), findsOneWidget);
+      expect(find.text('المهام المحذوفة'), findsOneWidget);
+      expect(find.text('التقارير'), findsOneWidget);
+      expect(find.text('الإشعارات'), findsOneWidget);
+      expect(find.text('المزيد'), findsOneWidget);
+      expect(find.text('الأرشيفات'), findsOneWidget);
+    });
   });
 }
 
-/// Mirrors the mobile bottom navigation built in [AppNavigationShell]. Each
-/// destination label uses the same reduced font size as the shell so long
-/// names stay readable on narrow screens.
-Widget _BottomNavBar({required bool english}) {
-  final destinations = <String, IconData>{
-    'Overview': Icons.dashboard_outlined,
-    'Tasks': Icons.task_alt_outlined,
-    'Deleted Tasks': Icons.delete_outline,
-    'Reports': Icons.analytics_outlined,
-    'Notifications': Icons.notifications_none,
-    'More': Icons.more_horiz,
-    'Archives': Icons.folder_outlined,
-  };
-  final arabic = <String, IconData>{
-    'نظرة عامة': Icons.dashboard_outlined,
-    'المهام': Icons.task_alt_outlined,
-    'المهام المحذوفة': Icons.delete_outline,
-    'التقارير': Icons.analytics_outlined,
-    'الإشعارات': Icons.notifications_none,
-    'المزيد': Icons.more_horiz,
-    'الأرشيفات': Icons.folder_outlined,
-  };
+class _StubAdminDashboardRepository implements AdminDashboardRepository {
+  @override
+  Future<int> fetchDepartmentCount() async => 0;
 
-  final items = english ? destinations : arabic;
+  @override
+  Future<List<DashboardActivity>> fetchRecentActivities() async =>
+      const <DashboardActivity>[];
+}
 
-  return NavigationBarTheme(
-    data: NavigationBarThemeData(
-      // Slightly smaller navigation labels keep the seven destination names
-      // from clipping on narrow screens while remaining readable.
-      labelTextStyle: WidgetStateProperty.all(
-        TextStyle(fontSize: 11),
-      ),
-    ),
-    child: NavigationBar(
-      selectedIndex: 0,
-      onDestinationSelected: (int _) {},
-      destinations: [
-        for (final entry in items.entries)
-          NavigationDestination(
-            icon: Icon(entry.value),
-            label: entry.key,
-          ),
-      ],
-    ),
-  );
+class _StubDepartmentRepository implements DepartmentRepository {
+  @override
+  Future<List<Department>> getDepartments() async => const <Department>[];
+
+  @override
+  Future<Department> getDepartment(int id) async => throw UnimplementedError();
+
+  @override
+  Future<Department> createDepartment({
+    required String name,
+    required String? description,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Department> updateDepartment({
+    required int id,
+    required String name,
+    required String? description,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteDepartment({required int id}) async =>
+      throw UnimplementedError();
+}
+
+class _StubNotificationsRepository implements NotificationsRepository {
+  @override
+  Future<NotificationFeed> getNotifications() async =>
+      const NotificationFeed(
+        notifications: <TaskNotification>[],
+        unreadCount: 0,
+      );
+
+  @override
+  Future<TaskNotification> markAsRead(int notificationId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> markAllAsRead() async => throw UnimplementedError();
+}
+
+class _StubReportsRepository implements ReportsRepository {
+  @override
+  Future<ReportsReport> getReport(ReportsFilters filters) async =>
+      throw const ApiException('Reports unavailable', statusCode: 500);
+}
+
+class _StubTaskManagementRepository implements TaskManagementRepository {
+  @override
+  Future<TaskPage> getTasks({
+    int page = 1,
+    int perPage = 15,
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+    int? assignedTo,
+    bool? overdue,
+    String? sortBy,
+    String? sortDirection,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> getTask(int id) async => throw UnimplementedError();
+
+  @override
+  Future<List<ManagedTask>> getTrashedTasks({
+    String? search,
+    TaskStatus? status,
+    TaskPriority? priority,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<ManagedTask>> getUpcomingTasks() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskComment>> getComments(int taskId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<TaskComment> addComment({
+    required int taskId,
+    required String comment,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<TaskComment> updateComment({
+    required int taskId,
+    required int commentId,
+    required String comment,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteComment({
+    required int taskId,
+    required int commentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<TaskAttachment>> getAttachments(int taskId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<TaskAttachment> uploadAttachment({
+    required int taskId,
+    required String filePath,
+    required String fileName,
+    ProgressCallback? onSendProgress,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<DownloadedTaskAttachment> downloadAttachment({
+    required int taskId,
+    required TaskAttachment attachment,
+    ProgressCallback? onReceiveProgress,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> getAssignments(int taskId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskHistoryEntry>> getHistory(int taskId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> createTask({
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    required int? departmentId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> updateTask({
+    required int id,
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime? dueDate,
+    int? departmentId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteTask(int id) async => throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> updateStatus(int id, TaskStatus status) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> assignUsers({
+    required int taskId,
+    required List<int> userIds,
+    required int responsibleUserId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<TaskAssignment>> removeUser({
+    required int taskId,
+    required int userId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<Archive>> getArchives({
+    String? search,
+    String? status,
+    String? priority,
+    int? sourceDepartmentId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ArchiveDetail> getArchiveDetail(int archiveId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedTask> restoreTask(int id) async => throw UnimplementedError();
+
+  @override
+  Future<void> forceArchiveTask(int id) async => throw UnimplementedError();
+}
+
+class _StubUserManagementRepository implements UserManagementRepository {
+  @override
+  Future<List<ManagedUser>> getUsers() async => const <ManagedUser>[];
+
+  @override
+  Future<ManagedUser> getUser(int id) async => throw UnimplementedError();
+
+  @override
+  Future<List<UserRoleOption>> getRoles() async => throw UnimplementedError();
+
+  @override
+  Future<List<UserDepartmentOption>> getDepartments() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required int roleId,
+    required int? departmentId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateUser({
+    required int id,
+    required String name,
+    required String email,
+    required int roleId,
+    required int? departmentId,
+    String? password,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateStatus(int id, UserStatus status) async =>
+      throw UnimplementedError();
 }

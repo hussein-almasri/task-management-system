@@ -331,21 +331,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                 : body,
             bottomNavigationBar: wide
                 ? null
-                : NavigationBarTheme(
-                    data: NavigationBarThemeData(
-                      // Slightly smaller navigation labels keep the seven
-                      // destination names from clipping on narrow screens while
-                      // remaining readable and preserving all destinations.
-                      labelTextStyle: WidgetStateProperty.all(
-                        TextStyle(fontSize: 11),
-                      ),
-                    ),
-                    child: NavigationBar(
-                      selectedIndex: _selectedIndex,
-                      onDestinationSelected: _select,
-                      destinations: items,
-                    ),
-                  ),
+                : _buildBottomNavigationBar(items),
           );
         },
       ),
@@ -390,6 +376,27 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       RoleDestination.profile => l10n.profile,
       RoleDestination.archives => l10n.archives,
     };
+  }
+
+  Widget _buildBottomNavigationBar(List<NavigationDestination> items) {
+    // Shrink English (LTR) labels slightly so all seven destination names fit
+    // without clipping on narrow screens. Arabic (RTL) labels already fit and
+    // are rendered at the default size, so the theme override is LTR-only.
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    return NavigationBarTheme(
+      data: isLtr
+          ? NavigationBarThemeData(
+              labelTextStyle: WidgetStateProperty.all(
+                const TextStyle(fontSize: 11),
+              ),
+            )
+          : NavigationBarThemeData(),
+      child: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _select,
+        destinations: items,
+      ),
+    );
   }
 }
 

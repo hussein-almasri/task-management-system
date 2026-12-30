@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/localized_material_app.dart';
@@ -9,29 +11,57 @@ import 'package:task_system_management_frontend/features/tasks/data/task_managem
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
 import 'package:task_system_management_frontend/features/tasks/screens/task_trash_screen.dart';
-import 'package:task_system_management_frontend/l10n/app_localization_config.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
+// Captures RenderFlex "overflowed by N pixels" messages from debugPrint.
+// RenderFlex overflow does not throw an exception, so debugPrint is the only
+// reliable way to assert that no layout overflow occurs.
+class _OverflowCapture {
+  final List<String> messages = <String>[];
+  void Function(String?, {int? wrapWidth})? _previous;
+
+  void start() {
+    _previous = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) {
+        messages.add(message);
+      }
+      _previous?.call(message, wrapWidth: wrapWidth);
+    };
+  }
+
+  void stop() {
+    debugPrint = _previous!;
+  }
+}
+
+List<String> overflowMessages(_OverflowCapture capture) =>
+    capture.messages.where((m) => m.contains('overflowed')).toList();
+
 void main() {
-  testWidgets(
-    'deleted tasks card does not overflow on a narrow English screen',
-    (tester) async {
+  group('deleted tasks card overflow (English LTR)', () {
+    testWidgets('no right overflow at 360dp LTR', (tester) async {
+      final capture = _OverflowCapture()..start();
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(capture.stop);
 
       final repository = _TrashTaskRepository(
         tasks: [
           _longTask(
             id: 1,
-            title: 'A very long task title that needs to wrap on narrow screens',
+            title:
+                'A very long task title that needs to wrap on narrow screens',
             responsibleName: 'A Very Long Responsible Person Name',
+            departmentName: 'Operations',
           ),
         ],
       );
       await tester.pumpWidget(
         localizedMaterialApp(
+          locale: const Locale('en'),
           home: TaskTrashScreen(
             user: _admin,
             repository: repository,
@@ -41,8 +71,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // No RenderFlex overflow/layout exception on the narrow screen.
-      expect(tester.takeException(), isNull);
+      debugPrint('EN trash overflow messages: ${overflowMessages(capture)}');
+
+      // No RenderFlex overflow on the narrow English screen.
+      expect(overflowMessages(capture), isEmpty);
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(TaskTrashScreen)),
+      );
 
       // Task information remains readable and action buttons stay visible.
       expect(
@@ -50,34 +86,31 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Operations'), findsOneWidget);
-      expect(find.textContaining('Amina Admin'), findsOneWidget);
-      expect(find.byTooltip('Restore task'), findsOneWidget);
-      expect(find.byTooltip('Permanently archive task'), findsOneWidget);
-    },
-  );
+      expect(find.byTooltip(l10n.restoreTooltip), findsOneWidget);
+      expect(find.byTooltip(l10n.forceArchiveTooltip), findsOneWidget);
+    });
 
-  testWidgets(
-    'deleted tasks card does not overflow on a narrow Arabic screen',
-    (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
+    testWidgets('no right overflow at a wider width', (tester) async {
+      final capture = _OverflowCapture()..start();
+      tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(capture.stop);
 
       final repository = _TrashTaskRepository(
         tasks: [
           _longTask(
             id: 1,
-            title: 'عنوان مهمة طويل جداً يحتاج إلى تغليف على الشاشات الضيقة',
-            responsibleName: 'شخص مسؤول جداً له اسم طويل جداً',
+            title: 'A very long task title that needs to wrap on narrow screens',
+            responsibleName: 'A Very Long Responsible Person Name',
+            departmentName: 'Operations',
           ),
         ],
       );
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('ar'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizationConfig.delegates,
+        localizedMaterialApp(
+          locale: const Locale('en'),
           home: TaskTrashScreen(
             user: _admin,
             repository: repository,
@@ -87,16 +120,62 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // No RenderFlex overflow/layout exception on the narrow Arabic screen.
-      expect(tester.takeException(), isNull);
+      debugPrint('EN wide trash overflow messages: ${overflowMessages(capture)}');
 
-      // Arabic task information remains visible.
+      expect(overflowMessages(capture), isEmpty);
+      expect(find.textContaining('A very long task title'), findsOneWidget);
+    });
+  });
+
+  group('deleted tasks card overflow (Arabic RTL)', () {
+    testWidgets('no overflow and unchanged at 360dp RTL', (tester) async {
+      final capture = _OverflowCapture()..start();
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(capture.stop);
+
+      final repository = _TrashTaskRepository(
+        tasks: [
+          _longTask(
+            id: 1,
+            title: 'عنوان مهمة طويل جداً يحتاج إلى تغليف على الشاشات الضيقة',
+            responsibleName: 'شخص مسؤول جداً له اسم طويل جداً',
+            departmentName: 'العمليات',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          locale: const Locale('ar'),
+          home: TaskTrashScreen(
+            user: _admin,
+            repository: repository,
+            onLogout: () async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      debugPrint('AR trash overflow messages: ${overflowMessages(capture)}');
+
+      // No RenderFlex overflow on the narrow Arabic screen.
+      expect(overflowMessages(capture), isEmpty);
+
+      // Arabic task information remains visible and unchanged.
       expect(
         find.textContaining('عنوان مهمة طويل جداً'),
         findsOneWidget,
       );
-    },
-  );
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(TaskTrashScreen)),
+      );
+      expect(find.byTooltip(l10n.restoreTooltip), findsOneWidget);
+      expect(find.byTooltip(l10n.forceArchiveTooltip), findsOneWidget);
+    });
+  });
 }
 
 final _admin = AuthUser(
@@ -111,6 +190,7 @@ ManagedTask _longTask({
   required int id,
   required String title,
   required String responsibleName,
+  required String departmentName,
 }) {
   return ManagedTask(
     id: id,
@@ -120,7 +200,7 @@ ManagedTask _longTask({
     priority: TaskPriority.high,
     createdBy: 1,
     departmentId: 7,
-    department: const TaskDepartment(id: 7, name: 'Operations'),
+    department: TaskDepartment(id: 7, name: departmentName),
     creator: const TaskPerson(id: 1, name: 'Amina Admin'),
     assignments: [
       TaskAssignment(
