@@ -217,7 +217,7 @@ class TaskAssignmentController extends Controller
             $this->notificationService->notifyRecipients(
                 $task,
                 $actor->id,
-                [$task->created_by],
+                [$user->id],
                 'task_assignment_removed',
                 'Task assignment removed',
                 'You have been removed from '.$task->title.'.',

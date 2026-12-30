@@ -566,6 +566,55 @@ class TaskManagementTest extends TestCase
         $this->assertSame(0, $task->taskAssignments()->count());
     }
 
+    public function test_removing_an_assignment_notifies_only_the_removed_employee(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $otherDepartment = $this->createDepartment('Finance');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        $manager = $this->createUser('department_manager', $department, 'Manager', 'manager@example.test');
+        $responsible = $this->createUser('employee', $department, 'Responsible', 'responsible@example.test');
+        $removed = $this->createUser('employee', $department, 'Removed', 'removed@example.test');
+        $otherDepartmentEmployee = $this->createUser('employee', $otherDepartment, 'Other', 'other@example.test');
+        $task = $this->createTask($admin, $department, 'Removal notification task');
+
+        Sanctum::actingAs($manager->load('role'));
+        $this->postJson('/api/tasks/'.$task->id.'/assignments', [
+            'user_ids' => [$responsible->id, $removed->id],
+            'responsible_user_id' => $responsible->id,
+        ])->assertOk();
+
+        $this->deleteJson('/api/tasks/'.$task->id.'/assignments/'.$removed->id)
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+
+        // The removed employee receives exactly one accurate notification.
+        $this->assertSame(
+            1,
+            DB::table('notifications')->where('type', 'task_assignment_removed')->count(),
+        );
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $removed->id,
+            'type' => 'task_assignment_removed',
+            'message' => 'You have been removed from '.$task->title.'.',
+        ]);
+
+        // The actor, the task creator, the remaining assignee and users of
+        // other departments are not notified about someone else's removal.
+        foreach ([$manager->id, $admin->id, $responsible->id, $otherDepartmentEmployee->id] as $userId) {
+            $this->assertDatabaseMissing('notifications', [
+                'task_id' => $task->id,
+                'user_id' => $userId,
+                'type' => 'task_assignment_removed',
+            ]);
+        }
+
+        $this->assertDatabaseMissing('task_assignments', [
+            'task_id' => $task->id,
+            'user_id' => $removed->id,
+        ]);
+    }
+
     public function test_department_manager_cannot_assign_users_to_a_task_outside_their_department(): void
     {
         $department = $this->createDepartment('Engineering');
@@ -1017,6 +1066,34 @@ class TaskManagementTest extends TestCase
         );
     }
 
+    public function test_completed_at_is_set_when_task_is_completed_and_cleared_when_reopened(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        $employee = $this->createUser('employee', $department, 'Employee', 'employee@example.test');
+        $task = $this->createTask($admin, $department, 'Completion tracking');
+        $this->assignTask($task, $employee);
+
+        $this->assertNull($task->completed_at);
+
+        Sanctum::actingAs($employee->load('role'));
+
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'in_progress'])
+            ->assertOk()
+            ->assertJsonPath('data.completed_at', null);
+
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'completed'])
+            ->assertOk();
+        $task->refresh();
+        $this->assertNotNull($task->completed_at);
+
+        $this->patchJson('/api/tasks/'.$task->id.'/status', ['status' => 'pending'])
+            ->assertOk()
+            ->assertJsonPath('data.completed_at', null);
+        $task->refresh();
+        $this->assertNull($task->completed_at);
+    }
+
     public function test_authorized_users_can_list_and_post_task_comments(): void
     {
         $department = $this->createDepartment('Engineering');
@@ -1101,6 +1178,87 @@ class TaskManagementTest extends TestCase
         $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => str_repeat('x', 2001)])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('comment');
+    }
+
+    public function test_creating_a_comment_records_exactly_one_commented_activity(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        $manager = $this->createUser('department_manager', $department, 'Manager', 'manager@example.test');
+        $employee = $this->createUser('employee', $department, 'Employee', 'employee@example.test');
+        $task = $this->createTask($admin, $department, 'Commented task');
+        $this->assignTask($task, $employee);
+
+        Sanctum::actingAs($employee->load('role'));
+        $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'First comment'])
+            ->assertCreated();
+
+        // Exactly one activity referencing the correct task, actor and content.
+        $this->assertDatabaseHas('task_history', [
+            'task_id' => $task->id,
+            'user_id' => $employee->id,
+            'action' => 'commented',
+            'new_value' => 'First comment',
+        ]);
+        $this->assertSame(
+            1,
+            DB::table('task_history')->where('task_id', $task->id)->where('action', 'commented')->count(),
+        );
+
+        // A repeated request records exactly one more activity, never a duplicate.
+        $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'Second comment'])
+            ->assertCreated();
+        $this->assertSame(
+            2,
+            DB::table('task_history')->where('task_id', $task->id)->where('action', 'commented')->count(),
+        );
+
+        // Existing comment notification behaviour is preserved: the task
+        // creator and the department manager are notified, the commenting
+        // actor is skipped.
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $admin->id,
+            'type' => 'task_comment_added',
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $manager->id,
+            'type' => 'task_comment_added',
+        ]);
+        $this->assertDatabaseMissing('notifications', [
+            'task_id' => $task->id,
+            'user_id' => $employee->id,
+            'type' => 'task_comment_added',
+        ]);
+    }
+
+    public function test_employee_cannot_delete_a_comment_they_did_not_author(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        $author = $this->createUser('employee', $department, 'Author', 'author@example.test');
+        $colleague = $this->createUser('employee', $department, 'Colleague', 'colleague@example.test');
+        $task = $this->createTask($admin, $department, 'Comment ownership');
+        $this->assignTask($task, $author);
+        $this->assignTask($task, $colleague);
+
+        Sanctum::actingAs($author->load('role'));
+        $commentId = $this->postJson('/api/tasks/'.$task->id.'/comments', ['comment' => 'Author only'])
+            ->assertCreated()
+            ->json('data.id');
+
+        // A different employee of the same department gets 403 and the
+        // comment survives.
+        Sanctum::actingAs($colleague->load('role'));
+        $this->deleteJson('/api/tasks/'.$task->id.'/comments/'.$commentId)
+            ->assertForbidden();
+        $this->assertDatabaseHas('task_comments', ['id' => $commentId, 'deleted_at' => null]);
+
+        // The author can still delete their own comment.
+        Sanctum::actingAs($author->load('role'));
+        $this->deleteJson('/api/tasks/'.$task->id.'/comments/'.$commentId)->assertOk();
+        $this->assertSoftDeleted('task_comments', ['id' => $commentId]);
     }
 
     public function test_notifications_are_created_for_assignment_status_and_comments_without_actor_notifications(): void
@@ -1734,6 +1892,59 @@ class TaskManagementTest extends TestCase
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('description');
+    }
+
+    public function test_task_creation_accepts_null_today_and_future_due_dates_and_rejects_past_dates(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        Sanctum::actingAs($admin->load('role'));
+
+        // Null and absent due dates remain valid.
+        $this->postJson('/api/tasks', $this->validTaskPayload($department, ['due_date' => null]))
+            ->assertCreated();
+        $this->postJson('/api/tasks', $this->validTaskPayload($department))
+            ->assertCreated();
+
+        // Today (the earliest allowed value) and a future date are accepted.
+        $this->postJson('/api/tasks', $this->validTaskPayload($department, ['due_date' => today()->toDateString()]))
+            ->assertCreated();
+        $this->postJson('/api/tasks', $this->validTaskPayload($department, ['due_date' => today()->addDay()->toDateString()]))
+            ->assertCreated();
+
+        // A past due date is rejected on creation.
+        $this->postJson('/api/tasks', $this->validTaskPayload($department, ['due_date' => today()->subDay()->toDateString()]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('due_date');
+    }
+
+    public function test_task_update_keeps_allowing_past_due_dates(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        $task = $this->createTask($admin, $department, 'Editable task');
+        Sanctum::actingAs($admin->load('role'));
+
+        // The "today or later" rule is creation-only; updates stay unchanged.
+        $this->putJson('/api/tasks/'.$task->id, ['due_date' => today()->subDay()->toDateString()])
+            ->assertOk();
+        $this->putJson('/api/tasks/'.$task->id, ['due_date' => null])
+            ->assertOk();
+    }
+
+    public function test_task_creation_rejects_empty_or_missing_title(): void
+    {
+        $department = $this->createDepartment('Engineering');
+        $admin = $this->createUser('admin', null, 'Admin', 'admin@example.test');
+        Sanctum::actingAs($admin->load('role'));
+
+        $this->postJson('/api/tasks', $this->validTaskPayload($department, ['title' => '']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('title');
+
+        $this->postJson('/api/tasks', array_diff_key($this->validTaskPayload($department), ['title' => null]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('title');
     }
 
     private function validTaskPayload(?Department $department, array $overrides = []): array

@@ -9,15 +9,20 @@ use App\Models\Task;
 use App\Models\TaskComment;
 use App\Services\NotificationService;
 use App\Services\TaskAccess;
+use App\Services\TaskHistoryLogger;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TaskCommentController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         private readonly TaskAccess $taskAccess,
         private readonly NotificationService $notificationService,
+        private readonly TaskHistoryLogger $historyLogger,
     ) {}
 
     public function index(Request $request, Task $task): AnonymousResourceCollection
@@ -39,6 +44,15 @@ class TaskCommentController extends Controller
             'comment' => $request->validated('comment'),
         ]);
         $comment->load('user:id,name,role_id', 'user.role:id,name');
+
+        // Task 4 §5.4: record one "commented" activity for the comment author.
+        $this->historyLogger->record(
+            $task,
+            $request->user()->id,
+            'commented',
+            null,
+            $comment->comment,
+        );
 
         $recipientIds = $task->taskAssignments()->pluck('user_id')->all();
         $recipientIds[] = $task->created_by;

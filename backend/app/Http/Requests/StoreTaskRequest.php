@@ -24,7 +24,7 @@ class StoreTaskRequest extends FormRequest
             'description' => ['required', 'string'],
             'status' => ['sometimes', 'required', Rule::in(['pending', 'in_progress', 'on_hold', 'completed', 'cancelled'])],
             'priority' => ['sometimes', 'required', Rule::in(['low', 'medium', 'high', 'urgent'])],
-            'due_date' => ['sometimes', 'nullable', 'date'],
+            'due_date' => ['sometimes', 'nullable', 'date', 'after_or_equal:today'],
         ];
 
         if ($this->user()->role->name === 'admin') {
