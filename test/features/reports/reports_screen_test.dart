@@ -46,7 +46,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Department statistics'), findsNothing);
-    expect(find.byTooltip('Sign out'), findsOneWidget);
+    // The logout action is intentionally removed from the Reports screen app
+    // bar; sign-out remains available from the More / Profile screens.
+    expect(find.byTooltip('Sign out'), findsNothing);
 
     // The employee statistics moved to their own drill-down level without
     // losing any of their values.

@@ -175,15 +175,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               AppLocalizations.of(context)
                   .fromEnglishSource('Reports & Analytics'),
             ),
-            actions: [
-              IconButton(
-                tooltip: AppLocalizations.of(context)
-                    .fromEnglishSource('Sign out'),
-                onPressed: widget.onLogout,
-                icon: const Icon(Icons.logout),
-              ),
-              const SizedBox(width: 8),
-            ],
+            actions: const [],
           ),
           body: SafeArea(child: _buildBody(state)),
         );

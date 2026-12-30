@@ -591,6 +591,8 @@ class _TrashCard extends StatelessWidget {
               if (responsible != null)
                 Text(
                   '${l10n.responsible}: $responsible',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
             ],
           ),

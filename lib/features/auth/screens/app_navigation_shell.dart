@@ -331,10 +331,20 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                 : body,
             bottomNavigationBar: wide
                 ? null
-                : NavigationBar(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: _select,
-                    destinations: items,
+                : NavigationBarTheme(
+                    data: NavigationBarThemeData(
+                      // Slightly smaller navigation labels keep the seven
+                      // destination names from clipping on narrow screens while
+                      // remaining readable and preserving all destinations.
+                      labelTextStyle: WidgetStateProperty.all(
+                        TextStyle(fontSize: 11),
+                      ),
+                    ),
+                    child: NavigationBar(
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: _select,
+                      destinations: items,
+                    ),
                   ),
           );
         },
