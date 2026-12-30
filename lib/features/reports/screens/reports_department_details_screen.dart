@@ -67,7 +67,7 @@ class ReportsDepartmentDetailsScreen extends StatelessWidget {
                       if (employeeCount != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          l10n.fromEnglishSource('Employees: $employeeCount'),
+                          l10n.employeesCount(employeeCount!),
                           style: const TextStyle(color: AppTheme.mutedText),
                         ),
                       ],

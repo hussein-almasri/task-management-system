@@ -1353,7 +1353,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         ].join(' · '),
       ),
       trailing: IconButton(
-        tooltip: 'Download and open ${attachment.fileName}',
+        tooltip: AppLocalizations.of(context).downloadOpenTooltip(attachment.fileName),
         onPressed: _downloadingAttachmentId != null
             ? null
             : () => _downloadAndOpenAttachment(attachment),

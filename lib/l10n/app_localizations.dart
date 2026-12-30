@@ -1961,7 +1961,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountHolderDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enter the account holder?s identity and sign-in details.'**
+  /// **'Enter the account holder\'s identity and sign-in details.'**
   String get accountHolderDescription;
 
   /// No description provided for @updateAccountInfo.
@@ -2977,6 +2977,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1 {1 task was completed} other {# tasks were completed}} on this day.'**
   String tasksCompletedOnDate(num count);
+
+  /// No description provided for @statusSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {label}'**
+  String statusSemantic(Object label);
+
+  /// No description provided for @prioritySemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: {label}'**
+  String prioritySemantic(Object label);
+
+  /// No description provided for @taskRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Task restored successfully.'**
+  String get taskRestored;
+
+  /// No description provided for @taskArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Task archived successfully.'**
+  String get taskArchived;
+
+  /// No description provided for @archiveNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive not found.'**
+  String get archiveNotFound;
+
+  /// No description provided for @noAdditionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional details available.'**
+  String get noAdditionalDetails;
+
+  /// No description provided for @unavailableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailableValue;
+
+  /// No description provided for @retryComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry comments'**
+  String get retryComments;
+
+  /// No description provided for @retryAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry attachments'**
+  String get retryAttachments;
+
+  /// No description provided for @commentTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments must be 2,000 characters or fewer.'**
+  String get commentTooLong;
+
+  /// No description provided for @uploadingAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading attachment…'**
+  String get uploadingAttachment;
+
+  /// No description provided for @uploadingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {percent}%'**
+  String uploadingPercent(Object percent);
+
+  /// No description provided for @downloadOpenTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and open {fileName}'**
+  String downloadOpenTooltip(Object fileName);
+
+  /// No description provided for @uploadedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String uploadedBy(Object name);
+
+  /// No description provided for @imageNotDisplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'This image could not be displayed.'**
+  String get imageNotDisplayed;
+
+  /// No description provided for @deleteTaskDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will be removed from task lists. Its history and related records will be retained.'**
+  String deleteTaskDialogContent(Object title);
+
+  /// No description provided for @ofTotalTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} tasks'**
+  String ofTotalTasks(Object count);
+
+  /// No description provided for @unknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownLabel;
+
+  /// No description provided for @imageDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The image could not be downloaded.'**
+  String get imageDownloadFailed;
+
+  /// No description provided for @fileTypeNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type is not supported.'**
+  String get fileTypeNotSupported;
+
+  /// No description provided for @fileSizeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file size could not be determined.'**
+  String get fileSizeUnknown;
+
+  /// No description provided for @attachmentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments must be 10 MB or smaller.'**
+  String get attachmentTooLarge;
+
+  /// No description provided for @fileNotAccessible.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file could not be accessed on this device.'**
+  String get fileNotAccessible;
+
+  /// No description provided for @filePickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file picker could not be opened.'**
+  String get filePickerFailed;
+
+  /// No description provided for @attachmentUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment could not be uploaded.'**
+  String get attachmentUploadFailed;
+
+  /// No description provided for @fileOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file could not be opened.'**
+  String get fileOpenFailed;
+
+  /// No description provided for @attachmentDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment could not be downloaded or opened.'**
+  String get attachmentDownloadFailed;
+
+  /// No description provided for @noDepartmentsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments match your search.'**
+  String get noDepartmentsMatch;
+
+  /// No description provided for @noDepartmentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments yet.'**
+  String get noDepartmentsYet;
+
+  /// No description provided for @tryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search term.'**
+  String get tryDifferentSearch;
+
+  /// No description provided for @createDepartmentPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a department to organize work.'**
+  String get createDepartmentPrompt;
+
+  /// No description provided for @departmentNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a department name.'**
+  String get departmentNameRequired;
+
+  /// No description provided for @departmentNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Department name must be 255 characters or fewer.'**
+  String get departmentNameTooLong;
+
+  /// No description provided for @descriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be 255 characters or fewer.'**
+  String get descriptionTooLong;
+
+  /// No description provided for @updateDepartmentInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update department information'**
+  String get updateDepartmentInfo;
+
+  /// No description provided for @addDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a department'**
+  String get addDepartment;
+
+  /// No description provided for @noDescriptionProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No description provided.'**
+  String get noDescriptionProvided;
+
+  /// No description provided for @userDetailsReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The user details could not be read.'**
+  String get userDetailsReadError;
+
+  /// No description provided for @deactivateUserDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer be able to access the system.'**
+  String deactivateUserDialogContent(Object name);
+
+  /// No description provided for @notificationsResponseUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The notifications response could not be read.'**
+  String get notificationsResponseUnreadable;
+
+  /// No description provided for @notificationUpdateUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification update could not be verified.'**
+  String get notificationUpdateUnverified;
+
+  /// No description provided for @departmentTotalsCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Department totals and completion'**
+  String get departmentTotalsCompletion;
+
+  /// No description provided for @invalidDateRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid date range'**
+  String get invalidDateRangeTitle;
+
+  /// No description provided for @backButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backButton;
+
+  /// No description provided for @filteredTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered transitions: {shown} of {total} dates'**
+  String filteredTransitions(Object shown, Object total);
+
+  /// No description provided for @totalTransitionDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Total transition dates: {count}'**
+  String totalTransitionDates(Object count);
+
+  /// No description provided for @transitionsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 transition} other {# transitions}}'**
+  String transitionsShort(num count);
+
+  /// No description provided for @employeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee details'**
+  String get employeeDetails;
+
+  /// No description provided for @departmentEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Department employees'**
+  String get departmentEmployees;
+
+  /// No description provided for @viewDepartmentEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'View department employees'**
+  String get viewDepartmentEmployees;
+
+  /// No description provided for @companyDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Company departments'**
+  String get companyDepartments;
+
+  /// No description provided for @employeesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees: {count}'**
+  String employeesCount(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -491,8 +491,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Tap the date row to open the date details dialog
-    expect(find.text('15'), findsWidgets);
-    await tester.tap(find.text('15').first);
+    expect(find.text('١٥'), findsWidgets);
+    await tester.tap(find.text('١٥').first);
     await tester.pumpAndSettle();
 
     // Dialog shows the date

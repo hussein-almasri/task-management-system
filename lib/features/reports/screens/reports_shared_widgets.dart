@@ -331,7 +331,6 @@ class ReportNavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final radius = BorderRadius.circular(AppRadius.control);
     return Container(
       decoration: BoxDecoration(
@@ -385,8 +384,8 @@ class ReportNavRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Icon(
-                isRtl ? Icons.chevron_left : Icons.chevron_right,
+              const Icon(
+                Icons.chevron_right,
                 color: AppTheme.mutedText,
               ),
             ],
@@ -422,7 +421,6 @@ class ReportEmployeeRow extends StatelessWidget {
     final assigned = stats?.assignedTaskCount ?? 0;
     final completionRatio = assigned == 0 ? 0.0 : completed / assigned;
     final canOpen = stats != null && onTap != null;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final radius = BorderRadius.circular(AppRadius.control);
     return Container(
       decoration: BoxDecoration(
@@ -459,8 +457,8 @@ class ReportEmployeeRow extends StatelessWidget {
                         ),
                         if (canOpen) ...[
                           const SizedBox(width: AppSpacing.xs),
-                          Icon(
-                            isRtl ? Icons.chevron_left : Icons.chevron_right,
+                          const Icon(
+                            Icons.chevron_right,
                             size: 18,
                             color: AppTheme.mutedText,
                           ),

@@ -1175,8 +1175,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get departmentId => 'معرّف القسم';
 
   @override
-  String get departmentFormIntro =>
-      'Add a recognizable name and optional description.';
+  String get departmentFormIntro => 'أضف اسماً مميزاً ووصفاً اختيارياً.';
 
   @override
   String get departmentName => 'اسم القسم';
@@ -1542,7 +1541,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String transitionsCount(num count) {
-    return '$count انتقال في هذا التاريخ';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count انتقالاً',
+      many: '$count انتقالاً',
+      few: '$count انتقالات',
+      two: 'انتقالان',
+      one: 'انتقال واحد',
+      zero: 'لا انتقالات',
+    );
+    return '$_temp0 في هذا التاريخ';
   }
 
   @override
@@ -1558,6 +1567,206 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasksCompletedOnDate(num count) {
-    return 'تم إنجاز $count مهمة في هذا اليوم.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'تم إنجاز مهمتين',
+      one: 'تم إنجاز مهمة واحدة',
+      zero: 'لم تُنجز أي مهمة',
+    );
+    return '$_temp0 في هذا اليوم.';
+  }
+
+  @override
+  String statusSemantic(Object label) {
+    return 'الحالة: $label';
+  }
+
+  @override
+  String prioritySemantic(Object label) {
+    return 'الأولوية: $label';
+  }
+
+  @override
+  String get taskRestored => 'تمت استعادة المهمة بنجاح.';
+
+  @override
+  String get taskArchived => 'تمت أرشفة المهمة بنجاح.';
+
+  @override
+  String get archiveNotFound => 'الأرشيف غير موجود.';
+
+  @override
+  String get noAdditionalDetails => 'لا توجد تفاصيل إضافية متاحة.';
+
+  @override
+  String get unavailableValue => 'غير متاح';
+
+  @override
+  String get retryComments => 'إعادة محاولة تحميل التعليقات';
+
+  @override
+  String get retryAttachments => 'إعادة محاولة تحميل المرفقات';
+
+  @override
+  String get commentTooLong => 'يجب ألا يتجاوز التعليق 2000 حرف.';
+
+  @override
+  String get uploadingAttachment => 'جارٍ رفع المرفق…';
+
+  @override
+  String uploadingPercent(Object percent) {
+    return 'جارٍ الرفع $percent٪';
+  }
+
+  @override
+  String downloadOpenTooltip(Object fileName) {
+    return 'تنزيل وفتح $fileName';
+  }
+
+  @override
+  String uploadedBy(Object name) {
+    return 'بواسطة $name';
+  }
+
+  @override
+  String get imageNotDisplayed => 'تعذر عرض هذه الصورة.';
+
+  @override
+  String deleteTaskDialogContent(Object title) {
+    return 'ستُزال $title من قوائم المهام، وسيُحتفظ بسجلها وسجلاتها المرتبطة.';
+  }
+
+  @override
+  String ofTotalTasks(Object count) {
+    return 'من $count مهمة';
+  }
+
+  @override
+  String get unknownLabel => 'غير معروف';
+
+  @override
+  String get imageDownloadFailed => 'تعذر تنزيل الصورة.';
+
+  @override
+  String get fileTypeNotSupported => 'نوع الملف هذا غير مدعوم.';
+
+  @override
+  String get fileSizeUnknown => 'تعذر تحديد حجم الملف المحدد.';
+
+  @override
+  String get attachmentTooLarge => 'يجب ألا يتجاوز المرفق 10 ميغابايت.';
+
+  @override
+  String get fileNotAccessible =>
+      'تعذر الوصول إلى الملف المحدد على هذا الجهاز.';
+
+  @override
+  String get filePickerFailed => 'تعذر فتح منتقي الملفات.';
+
+  @override
+  String get attachmentUploadFailed => 'تعذر رفع المرفق.';
+
+  @override
+  String get fileOpenFailed => 'تعذر فتح الملف الذي تم تنزيله.';
+
+  @override
+  String get attachmentDownloadFailed => 'تعذر تنزيل المرفق أو فتحه.';
+
+  @override
+  String get noDepartmentsMatch => 'لا توجد أقسام مطابقة لبحثك.';
+
+  @override
+  String get noDepartmentsYet => 'لا توجد أقسام بعد.';
+
+  @override
+  String get tryDifferentSearch => 'جرّب مصطلح بحث آخر.';
+
+  @override
+  String get createDepartmentPrompt => 'أنشئ قسماً لتنظيم العمل.';
+
+  @override
+  String get departmentNameRequired => 'أدخل اسم القسم.';
+
+  @override
+  String get departmentNameTooLong => 'يجب ألا يتجاوز اسم القسم 255 حرفاً.';
+
+  @override
+  String get descriptionTooLong => 'يجب ألا يتجاوز الوصف 255 حرفاً.';
+
+  @override
+  String get updateDepartmentInfo => 'تحديث معلومات القسم';
+
+  @override
+  String get addDepartment => 'إضافة قسم';
+
+  @override
+  String get noDescriptionProvided => 'لم يتم تقديم وصف.';
+
+  @override
+  String get userDetailsReadError => 'تعذر قراءة تفاصيل المستخدم.';
+
+  @override
+  String deactivateUserDialogContent(Object name) {
+    return 'لن يتمكن $name من الوصول إلى النظام بعد الآن.';
+  }
+
+  @override
+  String get notificationsResponseUnreadable => 'تعذر قراءة استجابة الإشعارات.';
+
+  @override
+  String get notificationUpdateUnverified => 'تعذر التحقق من تحديث الإشعار.';
+
+  @override
+  String get departmentTotalsCompletion => 'مجموع المهام والإنجاز حسب الأقسام';
+
+  @override
+  String get invalidDateRangeTitle => 'نطاق تاريخ غير صالح';
+
+  @override
+  String get backButton => 'رجوع';
+
+  @override
+  String filteredTransitions(Object shown, Object total) {
+    return 'الانتقالات المفلترة: $shown من $total تاريخ';
+  }
+
+  @override
+  String totalTransitionDates(Object count) {
+    return 'تواريخ الانتقالات الإجمالية: $count';
+  }
+
+  @override
+  String transitionsShort(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count انتقال',
+      many: '$count انتقالاً',
+      few: '$count انتقالات',
+      two: 'انتقالان',
+      one: 'انتقال واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get employeeDetails => 'تفاصيل الموظف';
+
+  @override
+  String get departmentEmployees => 'موظفو القسم';
+
+  @override
+  String get viewDepartmentEmployees => 'عرض موظفي القسم';
+
+  @override
+  String get companyDepartments => 'أقسام الشركة';
+
+  @override
+  String employeesCount(Object count) {
+    return 'الموظفون: $count';
   }
 }

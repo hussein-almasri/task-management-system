@@ -130,22 +130,23 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
       );
     }
 
+    final l10n = AppLocalizations.of(context);
+
     if (_archive == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).archiveDetail),
+          title: Text(l10n.archiveDetail),
         ),
-        body: const Center(child: Text('Archive not found')),
+        body: Center(child: Text(l10n.archiveNotFound)),
       );
     }
 
     final archive = _archive!;
-    final l10n = AppLocalizations.of(context);
     final formattedArchivedAt = archive.archivedAt != null
-        ? intl.DateFormat.yMMMd().format(archive.archivedAt!.toLocal())
+        ? intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(archive.archivedAt!.toLocal())
         : '';
     final formattedCreatedAt = archive.taskCreatedAt != null
-        ? intl.DateFormat.yMMMd().format(archive.taskCreatedAt!.toLocal())
+        ? intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(archive.taskCreatedAt!.toLocal())
         : '';
 
     return Scaffold(
@@ -278,7 +279,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                           context,
                           icon: Icons.date_range_outlined,
                           label: l10n.dueDate,
-                          value: intl.DateFormat.yMMMd()
+                          value: intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
                               .format(archive.dueDate!.toLocal()),
                         ),
                       ],
@@ -446,7 +447,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
 
   Widget _buildHistoryEntry(ArchiveHistoryEntry entry) {
     final formattedDate = entry.eventCreatedAt != null
-        ? intl.DateFormat.yMMMd().format(entry.eventCreatedAt!.toLocal())
+        ? intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(entry.eventCreatedAt!.toLocal())
         : '';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -540,7 +541,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                 const SizedBox(height: 1),
                 Text(
                   comment.commentCreatedAt != null
-                      ? '${l10n.archiveComment} • ${intl.DateFormat.yMMMd().format(comment.commentCreatedAt!.toLocal())}'
+                      ? '${l10n.archiveComment} • ${intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(comment.commentCreatedAt!.toLocal())}'
                       : l10n.archiveComment,
                   style: TextStyle(
                     color: AppTheme.mutedText,
@@ -609,7 +610,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                 ],
                 if (attachment.cleanupAttemptedAt != null) ...[
                   Text(
-                    '${l10n.archiveAttemptedAt}: ${intl.DateFormat.yMMMd().format(attachment.cleanupAttemptedAt!)}',
+                    '${l10n.archiveAttemptedAt}: ${intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(attachment.cleanupAttemptedAt!)}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,
@@ -618,7 +619,7 @@ class _TaskArchiveDetailScreenState extends State<TaskArchiveDetailScreen> {
                 ],
                 if (attachment.cleanupCompletedAt != null) ...[
                   Text(
-                    '${l10n.archiveCompletedAt}: ${intl.DateFormat.yMMMd().format(attachment.cleanupCompletedAt!)}',
+                    '${l10n.archiveCompletedAt}: ${intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(attachment.cleanupCompletedAt!)}',
                     style: TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 11,

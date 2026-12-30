@@ -37,9 +37,9 @@ class AppFilterSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
+        padding: EdgeInsetsDirectional.only(
+          start: AppSpacing.lg,
+          end: AppSpacing.lg,
           bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
         ),
         child: Column(

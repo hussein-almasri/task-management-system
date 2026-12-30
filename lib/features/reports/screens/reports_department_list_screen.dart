@@ -146,7 +146,7 @@ class _DepartmentReportRow extends StatelessWidget {
                         if (employeeCount != null) ...[
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            l10n.fromEnglishSource('Employees: $employeeCount'),
+                            l10n.employeesCount(employeeCount!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -161,10 +161,8 @@ class _DepartmentReportRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
+              const Icon(
+                Icons.chevron_right,
                 color: AppTheme.mutedText,
               ),
             ],

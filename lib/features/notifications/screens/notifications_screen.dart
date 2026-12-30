@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/localized_error.dart';
 import '../../auth/models/auth_user.dart';
 import '../../tasks/data/task_management_repository.dart';
 import '../../tasks/screens/task_details_screen.dart';
@@ -88,9 +89,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           children: [
             const SizedBox(height: 100),
             _ErrorNotice(
-              message:
-                  state.errorMessage ??
-                  AppLocalizations.of(context).notificationsUnavailable,
+              message: localizedError(
+                context,
+                state.errorMessage ??
+                    AppLocalizations.of(context).notificationsUnavailable,
+              ),
               onRetry: widget.controller.load,
             ),
           ],
@@ -116,14 +119,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (state.errorMessage != null) ...[
             const SizedBox(height: 12),
             _ErrorNotice(
-              message: state.errorMessage!,
+              message: localizedError(context, state.errorMessage!),
               onRetry: widget.controller.load,
             ),
           ],
           if (state.actionError != null) ...[
             const SizedBox(height: 12),
             _ActionErrorNotice(
-              message: state.actionError!,
+              message: localizedError(context, state.actionError!),
               onDismiss: widget.controller.clearActionError,
             ),
           ],
@@ -277,10 +280,8 @@ class _NotificationTile extends StatelessWidget {
               ),
               if (notification.taskId != null) ...[
                 const SizedBox(width: 8),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left
-                      : Icons.chevron_right,
+                const Icon(
+                  Icons.chevron_right,
                   color: AppTheme.mutedText,
                 ),
               ],

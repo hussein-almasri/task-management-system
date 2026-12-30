@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/localized_error.dart';
 import 'package:task_system_management_frontend/l10n/localized_values.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -118,9 +119,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           if (state.status == AdminDashboardStatus.error) ...[
                             const SizedBox(height: 16),
                             AppErrorState(
-                              message:
-                                  state.errorMessage ??
-                                  'Dashboard data could not be loaded.',
+                              message: state.errorMessage != null
+                                  ? localizedError(context, state.errorMessage!)
+                                  : AppLocalizations.of(context)
+                                      .unavailableData,
                               onRetry: () => unawaited(_controller.load()),
                             ),
                           ],
@@ -258,7 +260,7 @@ class _WelcomeHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Welcome back, $name',
+          '${AppLocalizations.of(context).welcomeBack}, $name',
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
         ),
@@ -371,7 +373,7 @@ class _MetricGrid extends StatelessWidget {
                 title: AppLocalizations.of(context)
                     .fromEnglishSource('Total users'),
                 value: '—',
-                caption: 'Not available yet',
+                caption: AppLocalizations.of(context).notAvailableYet,
                 icon: Icons.people_alt_outlined,
               ),
             ),
@@ -385,7 +387,7 @@ class _MetricGrid extends StatelessWidget {
                     : intl.NumberFormat.decimalPattern(
                         Localizations.localeOf(context).toLanguageTag(),
                       ).format(departmentCount),
-                caption: 'Company departments',
+                caption: AppLocalizations.of(context).companyDepartments,
                 icon: Icons.apartment_outlined,
               ),
             ),
@@ -395,7 +397,7 @@ class _MetricGrid extends StatelessWidget {
                 title: AppLocalizations.of(context)
                     .fromEnglishSource('Total tasks'),
                 value: '—',
-                caption: 'Not available yet',
+                caption: AppLocalizations.of(context).notAvailableYet,
                 icon: Icons.task_alt_outlined,
               ),
             ),
@@ -589,7 +591,7 @@ class _ActivityItem extends StatelessWidget {
     final userName = activity.user?.name ?? l10n.activityUnknown;
     final taskTitle = activity.task?.title;
     final timeText = activity.createdAt != null
-        ? intl.DateFormat.yMMMd().add_jm()
+        ? intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm()
             .format(activity.createdAt!.toLocal())
         : '';
 

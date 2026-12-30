@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
 enum AppTaskStatusTone { pending, inProgress, onHold, completed, cancelled }
@@ -43,7 +44,7 @@ class AppStatusBadge extends StatelessWidget {
     };
     return _AppSemanticBadge(
       label: label,
-      semanticLabel: 'Status: $label',
+      semanticLabel: AppLocalizations.of(context).statusSemantic(label),
       color: color,
       backgroundColor: backgroundColor,
       icon: icon,
@@ -83,7 +84,7 @@ class AppPriorityBadge extends StatelessWidget {
     };
     return _AppSemanticBadge(
       label: label,
-      semanticLabel: 'Priority: $label',
+      semanticLabel: AppLocalizations.of(context).prioritySemantic(label),
       color: color,
       backgroundColor: backgroundColor,
       icon: icon,
@@ -415,15 +416,16 @@ class AppErrorState extends StatelessWidget {
     super.key,
     required this.message,
     required this.onRetry,
-    this.actionLabel = 'Retry',
+    this.actionLabel,
   });
 
   final String message;
   final VoidCallback onRetry;
-  final String actionLabel;
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -441,7 +443,7 @@ class AppErrorState extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: Text(actionLabel),
+              label: Text(actionLabel ?? l10n.retry),
             ),
           ],
         ),

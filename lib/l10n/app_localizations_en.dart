@@ -1028,7 +1028,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountHolderDescription =>
-      'Enter the account holder?s identity and sign-in details.';
+      'Enter the account holder\'s identity and sign-in details.';
 
   @override
   String get updateAccountInfo => 'Update account information';
@@ -1593,5 +1593,198 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 task was completed',
     );
     return '$_temp0 on this day.';
+  }
+
+  @override
+  String statusSemantic(Object label) {
+    return 'Status: $label';
+  }
+
+  @override
+  String prioritySemantic(Object label) {
+    return 'Priority: $label';
+  }
+
+  @override
+  String get taskRestored => 'Task restored successfully.';
+
+  @override
+  String get taskArchived => 'Task archived successfully.';
+
+  @override
+  String get archiveNotFound => 'Archive not found.';
+
+  @override
+  String get noAdditionalDetails => 'No additional details available.';
+
+  @override
+  String get unavailableValue => 'Unavailable';
+
+  @override
+  String get retryComments => 'Retry comments';
+
+  @override
+  String get retryAttachments => 'Retry attachments';
+
+  @override
+  String get commentTooLong => 'Comments must be 2,000 characters or fewer.';
+
+  @override
+  String get uploadingAttachment => 'Uploading attachment…';
+
+  @override
+  String uploadingPercent(Object percent) {
+    return 'Uploading $percent%';
+  }
+
+  @override
+  String downloadOpenTooltip(Object fileName) {
+    return 'Download and open $fileName';
+  }
+
+  @override
+  String uploadedBy(Object name) {
+    return 'By $name';
+  }
+
+  @override
+  String get imageNotDisplayed => 'This image could not be displayed.';
+
+  @override
+  String deleteTaskDialogContent(Object title) {
+    return '$title will be removed from task lists. Its history and related records will be retained.';
+  }
+
+  @override
+  String ofTotalTasks(Object count) {
+    return 'of $count tasks';
+  }
+
+  @override
+  String get unknownLabel => 'Unknown';
+
+  @override
+  String get imageDownloadFailed => 'The image could not be downloaded.';
+
+  @override
+  String get fileTypeNotSupported => 'This file type is not supported.';
+
+  @override
+  String get fileSizeUnknown =>
+      'The selected file size could not be determined.';
+
+  @override
+  String get attachmentTooLarge => 'Attachments must be 10 MB or smaller.';
+
+  @override
+  String get fileNotAccessible =>
+      'The selected file could not be accessed on this device.';
+
+  @override
+  String get filePickerFailed => 'The file picker could not be opened.';
+
+  @override
+  String get attachmentUploadFailed => 'The attachment could not be uploaded.';
+
+  @override
+  String get fileOpenFailed => 'The downloaded file could not be opened.';
+
+  @override
+  String get attachmentDownloadFailed =>
+      'The attachment could not be downloaded or opened.';
+
+  @override
+  String get noDepartmentsMatch => 'No departments match your search.';
+
+  @override
+  String get noDepartmentsYet => 'No departments yet.';
+
+  @override
+  String get tryDifferentSearch => 'Try a different search term.';
+
+  @override
+  String get createDepartmentPrompt => 'Create a department to organize work.';
+
+  @override
+  String get departmentNameRequired => 'Enter a department name.';
+
+  @override
+  String get departmentNameTooLong =>
+      'Department name must be 255 characters or fewer.';
+
+  @override
+  String get descriptionTooLong =>
+      'Description must be 255 characters or fewer.';
+
+  @override
+  String get updateDepartmentInfo => 'Update department information';
+
+  @override
+  String get addDepartment => 'Add a department';
+
+  @override
+  String get noDescriptionProvided => 'No description provided.';
+
+  @override
+  String get userDetailsReadError => 'The user details could not be read.';
+
+  @override
+  String deactivateUserDialogContent(Object name) {
+    return '$name will no longer be able to access the system.';
+  }
+
+  @override
+  String get notificationsResponseUnreadable =>
+      'The notifications response could not be read.';
+
+  @override
+  String get notificationUpdateUnverified =>
+      'The notification update could not be verified.';
+
+  @override
+  String get departmentTotalsCompletion => 'Department totals and completion';
+
+  @override
+  String get invalidDateRangeTitle => 'Invalid date range';
+
+  @override
+  String get backButton => 'Back';
+
+  @override
+  String filteredTransitions(Object shown, Object total) {
+    return 'Filtered transitions: $shown of $total dates';
+  }
+
+  @override
+  String totalTransitionDates(Object count) {
+    return 'Total transition dates: $count';
+  }
+
+  @override
+  String transitionsShort(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# transitions',
+      one: '1 transition',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get employeeDetails => 'Employee details';
+
+  @override
+  String get departmentEmployees => 'Department employees';
+
+  @override
+  String get viewDepartmentEmployees => 'View department employees';
+
+  @override
+  String get companyDepartments => 'Company departments';
+
+  @override
+  String employeesCount(Object count) {
+    return 'Employees: $count';
   }
 }

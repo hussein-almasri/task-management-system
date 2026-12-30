@@ -385,7 +385,7 @@ class _ArchiveListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final formattedDate = archive.archivedAt != null
-        ? intl.DateFormat.yMMMd().format(archive.archivedAt!.toLocal())
+        ? intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(archive.archivedAt!.toLocal())
         : '';
 
     return Card(
@@ -404,10 +404,8 @@ class _ArchiveListTile extends StatelessWidget {
         subtitle: Text(
           '${l10n.archiveArchived}: $formattedDate',
         ),
-        trailing: Icon(
-          Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left
-              : Icons.chevron_right,
+        trailing: const Icon(
+          Icons.chevron_right,
           color: AppTheme.mutedText,
         ),
         onTap: onTap,

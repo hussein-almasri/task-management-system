@@ -2,13 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:task_system_management_frontend/core/theme/app_theme.dart';
 import 'package:task_system_management_frontend/core/widgets/app_design_components.dart';
+import 'package:task_system_management_frontend/l10n/app_localization_config.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+
+Widget localizedApp({required Widget home, ThemeData? theme}) => MaterialApp(
+      theme: theme,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizationConfig.delegates,
+      home: home,
+    );
 
 void main() {
   testWidgets('status and priority badges keep their labels visible', (
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      localizedApp(
         theme: AppTheme.light,
         home: const Scaffold(
           body: Wrap(
@@ -36,7 +45,7 @@ void main() {
     var retryCalls = 0;
 
     await tester.pumpWidget(
-      MaterialApp(
+      localizedApp(
         theme: AppTheme.light,
         home: Scaffold(
           body: AppEmptyState(
@@ -53,7 +62,7 @@ void main() {
     expect(clearCalls, 1);
 
     await tester.pumpWidget(
-      MaterialApp(
+      localizedApp(
         theme: AppTheme.light,
         home: Scaffold(
           body: AppErrorState(

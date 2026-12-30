@@ -355,4 +355,10 @@ final Map<String, String Function(AppLocalizations)> _englishSourceGetters = {
   "Some dashboard statistics are not available yet.": (l10n) =>
       l10n.dashboardStatsUnavailable,
   "Coming soon": (l10n) => l10n.comingSoonLabel,
+  "Back": (l10n) => l10n.backButton,
+  "Invalid date range": (l10n) => l10n.invalidDateRangeTitle,
+  "Employee details": (l10n) => l10n.employeeDetails,
+  "Department employees": (l10n) => l10n.departmentEmployees,
+  "View department employees": (l10n) => l10n.viewDepartmentEmployees,
+  "No additional details available.": (l10n) => l10n.noAdditionalDetails,
 };

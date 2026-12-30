@@ -589,7 +589,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                       (e) => e.id == assignedTo,
                                       orElse: () => ManagedUser(
                                         id: assignedTo,
-                                        name: 'Unknown',
+                                        name: AppLocalizations.of(context).unnamedUser,
                                         email: '',
                                         status: UserStatus.active,
                                         roleId: 3,
@@ -887,10 +887,8 @@ class _TaskCard extends StatelessWidget {
               ),
           ],
         ),
-        trailing: Icon(
-          Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left
-              : Icons.chevron_right,
+        trailing: const Icon(
+          Icons.chevron_right,
           color: AppTheme.mutedText,
         ),
       ),

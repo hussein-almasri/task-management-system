@@ -484,7 +484,12 @@ class _AdminMoreScreen extends StatelessWidget {
               side: const BorderSide(color: AppTheme.errorBorder),
             ),
             onPressed: onLogout,
-            icon: const Icon(Icons.logout),
+            icon: Directionality.of(context) == TextDirection.rtl
+                ? Transform.flip(
+                    flipX: true,
+                    child: const Icon(Icons.logout),
+                  )
+                : const Icon(Icons.logout),
             label: Text(AppLocalizations.of(context).signOut),
           ),
         ],
@@ -549,7 +554,12 @@ class _ProfileScreen extends StatelessWidget {
               side: const BorderSide(color: AppTheme.errorBorder),
             ),
             onPressed: onLogout,
-            icon: const Icon(Icons.logout),
+            icon: Directionality.of(context) == TextDirection.rtl
+                ? Transform.flip(
+                    flipX: true,
+                    child: const Icon(Icons.logout),
+                  )
+                : const Icon(Icons.logout),
             label: Text(AppLocalizations.of(context).signOut),
           ),
         ],
@@ -624,7 +634,4 @@ class _LanguageSelector extends StatelessWidget {
   }
 }
 
-IconData _forwardIcon(BuildContext context) =>
-    Directionality.of(context) == TextDirection.rtl
-    ? Icons.chevron_left
-    : Icons.chevron_right;
+IconData _forwardIcon(BuildContext context) => Icons.chevron_right;

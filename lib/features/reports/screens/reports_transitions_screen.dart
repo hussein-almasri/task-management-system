@@ -388,8 +388,8 @@ class _ReportsTransitionsScreenState extends State<ReportsTransitionsScreen> {
     final displayCount = _filteredGroupedDates.length;
     final totalCount = _groupedDates.length;
     final text = _hasActiveFilters
-        ? '${l10n.fromEnglishSource('Filtered transitions:')} $displayCount of $totalCount dates'
-        : l10n.fromEnglishSource('Total transition dates: $totalCount');
+        ? l10n.filteredTransitions(displayCount, totalCount)
+        : l10n.totalTransitionDates(totalCount);
     return Text(
       text,
       style: const TextStyle(
@@ -417,7 +417,6 @@ class _TransitionDayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final radius = BorderRadius.circular(AppRadius.control);
     return InkWell(
       onTap: onTap,
@@ -442,7 +441,7 @@ class _TransitionDayRow extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    intl.DateFormat('d').format(date),
+                    intl.DateFormat('d', Localizations.localeOf(context).toLanguageTag()).format(date),
                     style: const TextStyle(
                       color: AppTheme.navy,
                       fontSize: 14,
@@ -469,7 +468,8 @@ class _TransitionDayRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      '$transitionCount ${AppLocalizations.of(context).fromEnglishSource('transitions')}',
+                      AppLocalizations.of(context).transitionsShort(
+                          transitionCount),
                       style: const TextStyle(
                         color: AppTheme.mutedText,
                         fontSize: 10,
@@ -479,9 +479,8 @@ class _TransitionDayRow extends StatelessWidget {
                   ],
                 ),
               ),
-              // Chevron
-              Icon(
-                isRtl ? Icons.chevron_left : Icons.chevron_right,
+              const Icon(
+                Icons.chevron_right,
                 color: AppTheme.mutedText,
                 size: 16,
               ),

@@ -116,8 +116,9 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
         _tasks.remove(task);
       });
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Task restored successfully')),
+        SnackBar(content: Text(l10n.taskRestored)),
       );
       unawaited(_load());
     } on ApiException catch (exception) {
@@ -154,8 +155,9 @@ class _TaskTrashScreenState extends State<TaskTrashScreen> {
         _tasks.remove(task);
       });
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Task archived successfully')),
+        SnackBar(content: Text(l10n.taskArchived)),
       );
       unawaited(_load());
     } on ApiException catch (exception) {
@@ -576,8 +578,8 @@ class _TrashCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       overdue
-                          ? '${l10n.overdue} · ${intl.DateFormat.yMMMd().format(dueDate)}'
-                          : intl.DateFormat.yMMMd().format(dueDate),
+                          ? '${l10n.overdue} · ${intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(dueDate)}'
+                          : intl.DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(dueDate),
                       style: TextStyle(
                         color: overdue ? AppTheme.error : AppTheme.secondaryText,
                         fontWeight: overdue ? FontWeight.w700 : FontWeight.w400,

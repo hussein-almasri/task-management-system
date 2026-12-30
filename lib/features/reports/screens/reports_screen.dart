@@ -991,7 +991,6 @@ class _TransitionNavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final radius = BorderRadius.circular(AppRadius.control);
     return Container(
       decoration: BoxDecoration(
@@ -1049,8 +1048,8 @@ class _TransitionNavRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Icon(
-                isRtl ? Icons.chevron_left : Icons.chevron_right,
+              const Icon(
+                Icons.chevron_right,
                 color: AppTheme.mutedText,
                 size: 20,
               ),
