@@ -22,6 +22,8 @@
   "cancel": "Cancel",
   "save": "Save",
   "retry": "Retry",
+  "previous": "Previous",
+  "next": "Next",
   "loading": "Loading…",
   "unknownError": "Something went wrong. Please try again.",
   "pending": "Pending",
@@ -810,5 +812,6 @@
   "departmentEmployees": "Department employees",
   "viewDepartmentEmployees": "View department employees",
   "companyDepartments": "Company departments",
-  "employeesCount": "Employees: {count}"
+  "employeesCount": "Employees: {count}",
+  "chooseOption": "Choose {label}"
 }

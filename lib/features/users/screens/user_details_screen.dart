@@ -72,7 +72,10 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       }
     } on FormatException {
       if (mounted) {
-        setState(() => _errorMessage = 'The user details could not be read.');
+        setState(
+          () => _errorMessage =
+              AppLocalizations.of(context).userDetailsReadError,
+        );
       }
     } finally {
       if (mounted) {

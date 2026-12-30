@@ -72,7 +72,7 @@ class _ReportsTransitionsScreenState extends State<ReportsTransitionsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Unknown error';
+        _error = AppLocalizations.of(context).unknownError;
         _isLoading = false;
       });
     }
@@ -253,10 +253,13 @@ class _ReportsTransitionsScreenState extends State<ReportsTransitionsScreen> {
           : _error != null
               ? Center(child: Text(_error!))
               : _filteredGroupedDates.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'No recorded completion transitions for this period.',
-                        style: TextStyle(color: AppTheme.mutedText),
+                        AppLocalizations.of(context)
+                            .fromEnglishSource(
+                              'No recorded completion transitions for this period.',
+                            ),
+                        style: const TextStyle(color: AppTheme.mutedText),
                       ),
                     )
                   : SingleChildScrollView(

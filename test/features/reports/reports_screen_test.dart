@@ -144,6 +144,28 @@ void main() {
     expect(find.text('Employee'), findsNothing);
   });
 
+  testWidgets('employee reports screen does not request the user list', (
+    tester,
+  ) async {
+    final userRepository = _ThrowingGetUsersRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light,
+        home: ReportsScreen(
+          user: _employee(),
+          repository: _FakeReportsRepository(reportsResponse()),
+          departmentRepository: _FakeDepartmentRepository(),
+          userManagementRepository: userRepository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reports & Analytics'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'admin employee options follow department and apply deliberately',
     (tester) async {
@@ -841,6 +863,46 @@ class _FakeUserRepository implements UserManagementRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A user repository that throws if [getUsers] is invoked, so a test can
+/// prove an employee screen never makes the unauthorized user-list request.
+class _ThrowingGetUsersRepository implements UserManagementRepository {
+  @override
+  Future<List<ManagedUser>> getUsers() async =>
+      throw StateError('getUsers must not be called for an employee');
+
+  @override
+  Future<ManagedUser> getUser(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<UserRoleOption>> getRoles() => throw UnimplementedError();
+
+  @override
+  Future<List<UserDepartmentOption>> getDepartments() async => const [];
+
+  @override
+  Future<ManagedUser> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required int roleId,
+    required int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateUser({
+    required int id,
+    required String name,
+    required String email,
+    required int roleId,
+    required int? departmentId,
+    String? password,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateStatus(int id, UserStatus status) =>
+      throw UnimplementedError();
 }
 
 const _longDepartmentName =

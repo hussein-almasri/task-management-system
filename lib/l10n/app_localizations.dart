@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
   /// No description provided for @loading.
   ///
   /// In en, this message translates to:
@@ -3289,6 +3301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Employees: {count}'**
   String employeesCount(Object count);
+
+  /// No description provided for @chooseOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {label}'**
+  String chooseOption(Object label);
 }
 
 class _AppLocalizationsDelegate

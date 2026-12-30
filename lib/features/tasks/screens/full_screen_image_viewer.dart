@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations.dart';
 
 /// Full-screen, pinch-zoomable viewer for task image attachments.
 ///
@@ -34,11 +35,11 @@ class FullScreenImageViewer extends StatelessWidget {
             imageFile,
             key: const Key('task-attachment-fullscreen-image'),
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Padding(
-              padding: EdgeInsets.all(24),
+            errorBuilder: (context, error, stackTrace) => Padding(
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'This image could not be displayed.',
-                style: TextStyle(color: Colors.white),
+                AppLocalizations.of(context).imageNotDisplayed,
+                style: const TextStyle(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
             ),

@@ -22,6 +22,8 @@
   "cancel": "إلغاء",
   "save": "حفظ",
   "retry": "إعادة المحاولة",
+  "previous": "السابق",
+  "next": "التالي",
   "loading": "جارٍ التحميل…",
   "unknownError": "حدث خطأ. يُرجى المحاولة مرة أخرى.",
   "pending": "قيد الانتظار",
@@ -810,5 +812,6 @@
   "departmentEmployees": "موظفو القسم",
   "viewDepartmentEmployees": "عرض موظفي القسم",
   "companyDepartments": "أقسام الشركة",
-  "employeesCount": "الموظفون: {count}"
+  "employeesCount": "الموظفون: {count}",
+  "chooseOption": "اختر {label}"
 }

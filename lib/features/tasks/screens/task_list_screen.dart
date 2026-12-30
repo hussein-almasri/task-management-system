@@ -54,7 +54,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadEmployees());
+    // The assignee filter is only offered to roles allowed to call
+    // GET /api/users (admin and department manager). Employees would
+    // only receive a 403, so the request is skipped for them.
+    if (canManageTasks(widget.user)) {
+      unawaited(_loadEmployees());
+    }
     unawaited(_load());
   }
 
@@ -132,7 +137,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       if (mounted) {
         setState(() {
           _employees = employees
-              .where((u) => u.roleId == 3) // employee role ID
+              .where((user) => user.roleName == AppRole.employee.apiName)
               .toList();
         });
       }
@@ -928,14 +933,14 @@ class _PaginationControls extends StatelessWidget {
             onPressed: isLoading || currentPage <= 1
                 ? null
                 : onPreviousPage,
-            tooltip: l10n.retry,
+            tooltip: l10n.previous,
           ),
           Text(
             '$currentPage / $lastPage',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           Text(
-            'of $total tasks',
+            l10n.ofTotalTasks(total),
             style: const TextStyle(fontSize: 12, color: AppTheme.mutedText),
           ),
           IconButton(
@@ -943,7 +948,7 @@ class _PaginationControls extends StatelessWidget {
             onPressed: isLoading || currentPage >= lastPage
                 ? null
                 : onNextPage,
-            tooltip: l10n.retry,
+            tooltip: l10n.next,
           ),
         ],
       ),

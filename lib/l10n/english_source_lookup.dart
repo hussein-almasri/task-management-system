@@ -316,6 +316,8 @@ final Map<String, String Function(AppLocalizations)> _englishSourceGetters = {
   "Based on available task history; this may not represent complete historical performance.":
       (l10n) => l10n.completionTransitionsDescription,
   "Department statistics": (l10n) => l10n.departmentStatistics,
+  "Department totals and completion": (l10n) =>
+      l10n.departmentTotalsCompletion,
   "Current assignments only; counts are not productivity or effort measures.": (
     l10n,
   ) => l10n.currentAssignmentsOnly,

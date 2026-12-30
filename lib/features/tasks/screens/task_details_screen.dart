@@ -368,7 +368,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       return;
     }
     if (file == null) {
-      _showError('The image could not be downloaded.');
+      _showError(AppLocalizations.of(context).imageDownloadFailed);
       return;
     }
     if (!_imageAttachmentFiles.containsKey(attachment.id)) {
@@ -625,21 +625,21 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           !LaravelTaskManagementRepository.allowedAttachmentExtensions.contains(
             extension,
           )) {
-        _showError('This file type is not supported.');
+        _showError(AppLocalizations.of(context).fileTypeNotSupported);
         return;
       }
       final size = await file.length();
       if (size == null) {
-        _showError('The selected file size could not be determined.');
+        _showError(AppLocalizations.of(context).fileSizeUnknown);
         return;
       }
       if (size > LaravelTaskManagementRepository.maxAttachmentBytes) {
-        _showError('Attachments must be 10 MB or smaller.');
+        _showError(AppLocalizations.of(context).attachmentTooLarge);
         return;
       }
       final filePath = file.path;
       if (filePath == null) {
-        _showError('The selected file could not be accessed on this device.');
+        _showError(AppLocalizations.of(context).fileNotAccessible);
         return;
       }
 
@@ -667,7 +667,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       }
     } on PlatformException catch (exception) {
       if (mounted) {
-        _showError(exception.message ?? 'The file picker could not be opened.');
+        _showError(
+          exception.message ??
+              AppLocalizations.of(context).filePickerFailed,
+        );
       }
     } on ApiException catch (exception) {
       _handleCollaborationException(exception);
@@ -680,7 +683,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       }
     } on Exception {
       if (mounted) {
-        _showError('The attachment could not be uploaded.');
+        _showError(AppLocalizations.of(context).attachmentUploadFailed);
       }
     } finally {
       if (mounted) {
@@ -719,7 +722,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     } on PlatformException catch (exception) {
       if (mounted) {
         _showError(
-          exception.message ?? 'The downloaded file could not be opened.',
+          exception.message ??
+              AppLocalizations.of(context).fileOpenFailed,
         );
       }
     } on ApiException catch (exception) {
@@ -733,7 +737,9 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       }
     } on Exception {
       if (mounted) {
-        _showError('The attachment could not be downloaded or opened.');
+        _showError(
+          AppLocalizations.of(context).attachmentDownloadFailed,
+        );
       }
     } finally {
       if (mounted) {
@@ -838,8 +844,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context).deleteTaskConfirm),
         content: Text(
-          '“${task.title}” will be removed from task lists. '
-          'Its history and related records will be retained.',
+          AppLocalizations.of(context).deleteTaskDialogContent(task.title),
         ),
         actions: [
           TextButton(
@@ -1011,11 +1016,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               entries: [
                 AppInfoEntry(
                   AppLocalizations.of(context).fromEnglishSource('Department'),
-                  task.department?.name ?? 'Unavailable',
+                  task.department?.name ??
+                      AppLocalizations.of(context).unavailableValue,
                 ),
                 AppInfoEntry(
                   AppLocalizations.of(context).fromEnglishSource('Created by'),
-                  task.creator?.name ?? 'Unavailable',
+                  task.creator?.name ??
+                      AppLocalizations.of(context).unavailableValue,
                 ),
                 AppInfoEntry(
                   AppLocalizations.of(context).created,
@@ -1124,7 +1131,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         else if (_commentsError != null)
           _CollaborationError(
             message: _commentsError!,
-            retryLabel: 'Retry comments',
+            retryLabel: AppLocalizations.of(context).retryComments,
             onRetry: _loadComments,
           )
         else if (_comments.isEmpty)
@@ -1152,10 +1159,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter a comment.';
+                      return AppLocalizations.of(context).enterComment;
                     }
                     return value.trim().length > 2000
-                        ? 'Comments must be 2,000 characters or fewer.'
+                        ? AppLocalizations.of(context).commentTooLong
                         : null;
                   },
                   onChanged: (_) {
@@ -1268,8 +1275,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           const SizedBox(height: 8),
           Text(
             _uploadProgress == null
-                ? 'Uploading attachment...'
-                : 'Uploading ${(100 * _uploadProgress!).round()}%',
+                ? AppLocalizations.of(context).uploadingAttachment
+                : AppLocalizations.of(
+                    context,
+                  ).uploadingPercent((100 * _uploadProgress!).round()),
             style: const TextStyle(color: AppTheme.mutedText),
           ),
         ],
@@ -1278,7 +1287,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         else if (_attachmentsError != null)
           _CollaborationError(
             message: _attachmentsError!,
-            retryLabel: 'Retry attachments',
+            retryLabel: AppLocalizations.of(context).retryAttachments,
             onRetry: _loadAttachments,
           )
         else if (_attachments.isEmpty)
@@ -1537,6 +1546,7 @@ String _localizedAction(BuildContext context, String action) {
     'status_changed' => l10n.statusChangedAction,
     'assigned' => l10n.taskAssignedAction,
     'comment_added' => l10n.commentAddedAction,
+    'commented' => l10n.commentAddedAction,
     'attachment_uploaded' => l10n.attachmentAddedAction,
     _ => l10n.taskUpdatedAction,
   };

@@ -836,58 +836,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 }
 
-class _CompletionTrend extends StatelessWidget {
-  const _CompletionTrend({required this.points});
-
-  final List<CompletionTrendPoint> points;
-
-  @override
-  Widget build(BuildContext context) {
-    if (points.isEmpty) {
-      return Text(
-        AppLocalizations.of(context).noCompletionTransitions,
-        style: TextStyle(color: AppTheme.mutedText),
-      );
-    }
-    final maxCount = points.fold<int>(
-      0,
-      (maximum, point) =>
-          point.completionCount > maximum ? point.completionCount : maximum,
-    );
-    return Column(
-      children: [
-        for (final point in points) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  point.period,
-                  style: const TextStyle(
-                    color: AppTheme.navy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Text(
-                formatReportNumber(context, point.completionCount),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          LinearProgressIndicator(
-            value: maxCount == 0 ? 0 : point.completionCount / maxCount,
-            minHeight: 7,
-            borderRadius: BorderRadius.circular(8),
-            backgroundColor: AppTheme.border,
-          ),
-          const SizedBox(height: 14),
-        ],
-      ],
-    );
-  }
-}
-
 class _DateFilterButton extends StatelessWidget {
   const _DateFilterButton({
     required this.label,
@@ -932,7 +880,7 @@ class _DateFilterButton extends StatelessWidget {
               icon: const Icon(Icons.close, size: 18),
             ),
           IconButton(
-            tooltip: 'Choose $label',
+            tooltip: AppLocalizations.of(context).chooseOption(label),
             visualDensity: VisualDensity.compact,
             onPressed: onPressed,
             icon: const Icon(Icons.calendar_today_outlined, size: 18),

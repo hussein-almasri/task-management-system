@@ -199,7 +199,7 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
                 Text(
                   department.description == null ||
                           department.description!.trim().isEmpty
-                      ? 'No description provided.'
+                      ? AppLocalizations.of(context).noDescriptionProvided
                       : department.description!,
                 ),
                 const SizedBox(height: 18),

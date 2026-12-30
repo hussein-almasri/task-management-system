@@ -14,6 +14,9 @@ import 'package:task_system_management_frontend/core/widgets/app_filter_sheet.da
 import 'package:task_system_management_frontend/features/auth/models/auth_user.dart';
 import 'package:task_system_management_frontend/l10n/app_localization_config.dart';
 import 'package:task_system_management_frontend/l10n/app_localizations.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations_ar.dart';
+import 'package:task_system_management_frontend/l10n/app_localizations_en.dart';
+import 'package:task_system_management_frontend/l10n/english_source_lookup.dart';
 import 'package:task_system_management_frontend/features/tasks/data/task_management_repository.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task.dart';
 import 'package:task_system_management_frontend/features/tasks/models/task_collaboration.dart';
@@ -2227,6 +2230,303 @@ void main() {
     expect(find.byTooltip('Download and open release.pdf'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  test('departmentTotalsCompletion is translated and fromEnglishSource resolves it', () {
+    final en = AppLocalizationsEn();
+    final ar = AppLocalizationsAr();
+    expect(en.departmentTotalsCompletion, 'Department totals and completion');
+    expect(ar.departmentTotalsCompletion, isNot('Department totals and completion'));
+    expect(
+      en.fromEnglishSource('Department totals and completion'),
+      'Department totals and completion',
+    );
+    expect(
+      ar.fromEnglishSource('Department totals and completion'),
+      isNot('Department totals and completion'),
+    );
+  });
+
+  test('pagination previous and next labels are localized; retry is distinct', () {
+    final en = AppLocalizationsEn();
+    final ar = AppLocalizationsAr();
+    expect(en.previous, 'Previous');
+    expect(ar.previous, 'السابق');
+    expect(en.next, 'Next');
+    expect(ar.next, 'التالي');
+    expect(en.retry, 'Retry');
+    expect(en.previous, isNot(en.retry));
+    expect(en.next, isNot(en.retry));
+  });
+
+  testWidgets('commented history item renders the localized comment-added label', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      history: [
+        TaskHistoryEntry(
+          id: 1,
+          taskId: 42,
+          action: 'commented',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskPerson(id: 13, name: 'Jordan Employee'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Comment added'), findsOneWidget);
+  });
+
+  testWidgets('commented history item renders the Arabic comment-added label', (
+    tester,
+  ) async {
+    _useTallViewport(tester);
+    final repository = _TaskRepository(
+      task: _buildTask(assignments: [_assignmentFor(13)]),
+      history: [
+        TaskHistoryEntry(
+          id: 1,
+          taskId: 42,
+          action: 'commented',
+          createdAt: DateTime.utc(2026, 4, 15, 9),
+          user: const TaskPerson(id: 13, name: 'Jordan Employee'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizationConfig.delegates,
+        home: TaskDetailsScreen(
+          taskId: 42,
+          user: _employee,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('تمت إضافة تعليق'), findsOneWidget);
+  });
+
+  testWidgets('pagination controls show Previous and Next tooltips, not Retry', (
+    tester,
+  ) async {
+    final repository = _FilterCaptureTaskRepository(
+      pages: {
+        1: [_pendingTask],
+        2: [],
+      },
+      employees: [_employeeRecord],
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _admin,
+          repository: repository,
+          userManagementRepository: _UserRepository(users: [_employeeRecord]),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byTooltip('Previous'), findsOneWidget);
+    expect(find.byTooltip('Next'), findsOneWidget);
+    expect(find.byTooltip('Retry'), findsNothing);
+  });
+
+  testWidgets('task form rejects an empty title with a field error beside the field', (
+    tester,
+  ) async {
+    final repository = _TaskRepository();
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskFormScreen(
+          user: _manager,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final createButton = find.widgetWithText(FilledButton, 'Create task');
+    await tester.ensureVisible(createButton);
+    await tester.pumpAndSettle();
+    await tester.tap(createButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a task title.'), findsOneWidget);
+    expect(find.text('Enter a task description.'), findsOneWidget);
+    expect(repository.createTaskCalls, 0);
+  });
+
+  testWidgets('task form displays multiple server field errors beside their fields', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(
+      createTaskError: ApiException(
+        'Please check the information you entered.',
+        statusCode: 422,
+        fieldErrors: {
+          'title': ['The title field is required.'],
+          'description': ['The description field is required.'],
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskFormScreen(
+          user: _manager,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'A valid title');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'A valid description',
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final createButton = find.widgetWithText(FilledButton, 'Create task');
+    await tester.ensureVisible(createButton);
+    await tester.pumpAndSettle();
+    await tester.tap(createButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('The title field is required.'), findsOneWidget);
+    expect(find.text('The description field is required.'), findsOneWidget);
+    expect(repository.createTaskCalls, 1);
+  });
+
+  testWidgets('task form shows a localized fallback for an unknown server error', (
+    tester,
+  ) async {
+    final repository = _TaskRepository(
+      createTaskError: ApiException(
+        'Please check the information you entered.',
+        statusCode: 422,
+        fieldErrors: const {},
+      ),
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskFormScreen(
+          user: _manager,
+          repository: repository,
+          userManagementRepository: _UserRepository(),
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'A valid title');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'A valid description',
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final createButton = find.widgetWithText(FilledButton, 'Create task');
+    await tester.ensureVisible(createButton);
+    await tester.pumpAndSettle();
+    await tester.tap(createButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please check the information you entered.'), findsOneWidget);
+    expect(repository.createTaskCalls, 1);
+  });
+
+  testWidgets('employee task list does not request the user list', (
+    tester,
+  ) async {
+    final userRepository = _ThrowingGetUsersRepository();
+    final repository = _TaskRepository(tasks: [_pendingTask]);
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: TaskListScreen(
+          user: _employee,
+          repository: repository,
+          userManagementRepository: userRepository,
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Prepare release'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// A user repository that throws if [getUsers] is invoked, so a test can
+/// prove an employee screen never makes the unauthorized user-list request.
+class _ThrowingGetUsersRepository implements UserManagementRepository {
+  @override
+  Future<List<ManagedUser>> getUsers() async =>
+      throw StateError('getUsers must not be called for an employee');
+
+  @override
+  Future<ManagedUser> getUser(int id) => throw UnimplementedError();
+
+  @override
+  Future<List<UserRoleOption>> getRoles() => throw UnimplementedError();
+
+  @override
+  Future<List<UserDepartmentOption>> getDepartments() async => const [];
+
+  @override
+  Future<ManagedUser> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required int roleId,
+    required int? departmentId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateUser({
+    required int id,
+    required String name,
+    required String email,
+    required int roleId,
+    required int? departmentId,
+    String? password,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ManagedUser> updateStatus(int id, UserStatus status) =>
+      throw UnimplementedError();
 }
 
 /// Repository that starts with an empty page and returns the created task on
@@ -2518,6 +2818,7 @@ class _TaskRepository implements TaskManagementRepository {
     ManagedTask? task,
     this.failures = 0,
     List<TaskComment> comments = const [],
+    List<TaskHistoryEntry> history = const [],
     this.attachments = const [],
     this.trashedTasks = const [],
     this.archives = const [],
@@ -2526,13 +2827,16 @@ class _TaskRepository implements TaskManagementRepository {
     this.collaborationError,
     this.pendingComment,
     this.downloadPath,
+    this.createTaskError,
   }) : task = task ?? (tasks.isEmpty ? _pendingTask : tasks.first),
-       comments = List.of(comments);
+       comments = List.of(comments),
+       history = List.of(history);
 
   final List<ManagedTask> tasks;
   final ManagedTask task;
   final int failures;
   final List<TaskComment> comments;
+  final List<TaskHistoryEntry> history;
   final List<TaskAttachment> attachments;
   final List<ManagedTask> trashedTasks;
   final List<Archive> archives;
@@ -2543,6 +2847,9 @@ class _TaskRepository implements TaskManagementRepository {
   /// Override the path returned by [downloadAttachment] so tests can point at
   /// a real local file with actual image bytes.
   final String? downloadPath;
+  /// When set, [createTask] throws this error, simulating a Laravel 422
+  /// validation response with structured field errors.
+  final ApiException? createTaskError;
   int _loadCalls = 0;
   int addCommentCalls = 0;
   String? lastComment;
@@ -2705,7 +3012,7 @@ class _TaskRepository implements TaskManagementRepository {
       task.assignments;
 
   @override
-  Future<List<TaskHistoryEntry>> getHistory(int taskId) async => const [];
+  Future<List<TaskHistoryEntry>> getHistory(int taskId) async => history;
 
   @override
   Future<ManagedTask> createTask({
@@ -2721,6 +3028,9 @@ class _TaskRepository implements TaskManagementRepository {
     lastCreatedPriority = priority;
     lastCreatedDueDate = dueDate;
     lastCreatedDepartmentId = departmentId;
+    if (createTaskError != null) {
+      throw createTaskError!;
+    }
     return task;
   }
 
@@ -2732,7 +3042,8 @@ class _TaskRepository implements TaskManagementRepository {
     required TaskPriority priority,
     required DateTime? dueDate,
     int? departmentId,
-  }) async => task;
+  }) async =>
+      task;
 
   @override
   Future<void> deleteTask(int id) async {}

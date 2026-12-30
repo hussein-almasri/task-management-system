@@ -285,8 +285,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                           errorText: _fieldErrors['password'],
                           suffixIcon: IconButton(
                             tooltip: _passwordVisible
-                                ? 'Hide password'
-                                : 'Show password',
+                                ? AppLocalizations.of(context).hidePassword
+                                : AppLocalizations.of(context).showPassword,
                             onPressed: () => setState(
                               () => _passwordVisible = !_passwordVisible,
                             ),

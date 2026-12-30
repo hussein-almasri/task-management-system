@@ -76,6 +76,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
   String get loading => 'Loading…';
 
   @override
@@ -1786,5 +1792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String employeesCount(Object count) {
     return 'Employees: $count';
+  }
+
+  @override
+  String chooseOption(Object label) {
+    return 'Choose $label';
   }
 }

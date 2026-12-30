@@ -405,11 +405,11 @@ class _DepartmentEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 36),
       child: AppEmptyState(
         title: hasQuery
-            ? 'No departments match your search.'
-            : 'No departments yet.',
+            ? AppLocalizations.of(context).noDepartmentsMatch
+            : AppLocalizations.of(context).noDepartmentsYet,
         description: hasQuery
-            ? 'Try a different search term.'
-            : 'Create a department to organize work.',
+            ? AppLocalizations.of(context).tryDifferentSearch
+            : AppLocalizations.of(context).createDepartmentPrompt,
         icon: Icons.apartment_outlined,
       ),
     );

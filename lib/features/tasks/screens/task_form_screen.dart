@@ -185,12 +185,37 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       _handleSessionExpiry(exception);
       if (mounted) {
         setState(() {
+          final l10n = AppLocalizations.of(context);
+          // Fields this form renders inline; server errors for any other
+          // key (e.g. assignee rules enforced by the API) surface as a
+          // form-level message so no rejection is silently swallowed.
+          const renderedFields = {
+            'title',
+            'description',
+            'priority',
+            'due_date',
+            'department_id',
+          };
           _fieldErrors.addAll(
             exception.fieldErrors.map(
-              (key, messages) =>
-                  MapEntry(key, AppLocalizations.of(context).validationFailed),
+              (key, messages) => MapEntry(
+                key,
+                messages.isNotEmpty ? messages.first : l10n.validationFailed,
+              ),
             ),
           );
+          final unrenderedMessage = exception.fieldErrors.entries
+              .where((entry) => !renderedFields.contains(entry.key))
+              .map(
+                (entry) =>
+                    entry.value.isNotEmpty
+                        ? entry.value.first
+                        : l10n.validationFailed,
+              )
+              .join('\n');
+          if (unrenderedMessage.isNotEmpty) {
+            _fieldErrors['task'] = unrenderedMessage;
+          }
         });
         if (exception.fieldErrors.isEmpty) {
           _showError(

@@ -124,17 +124,17 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   String? _validateName(String? value) {
     final name = value?.trim() ?? '';
     if (name.isEmpty) {
-      return 'Enter a department name.';
+      return AppLocalizations.of(context).departmentNameRequired;
     }
     if (name.length > 255) {
-      return 'Department name must be 255 characters or fewer.';
+      return AppLocalizations.of(context).departmentNameTooLong;
     }
     return null;
   }
 
   String? _validateDescription(String? value) {
     if ((value?.trim().length ?? 0) > 255) {
-      return 'Description must be 255 characters or fewer.';
+      return AppLocalizations.of(context).descriptionTooLong;
     }
     return null;
   }
@@ -188,8 +188,9 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                     children: [
                       Text(
                         _isEditing
-                            ? 'Update department information'
-                            : 'Add a department',
+                            ? AppLocalizations.of(context)
+                                  .updateDepartmentInfo
+                            : AppLocalizations.of(context).addDepartment,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppTheme.navy,
                           fontWeight: FontWeight.w700,
