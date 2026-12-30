@@ -387,55 +387,44 @@ These credentials are intended for the local demonstration environment only.
 
 ## Application Screenshots
 
-The following screenshots demonstrate the main application interfaces.
-
-Store the screenshots inside:
-
-```text
-docs/screenshots/
-```
+This section showcases the main interfaces of the Task Management System, including the Admin, Department Manager, and Employee experiences.
 
 ### 1. Login Screen
-
 ![Login Screen](docs/screenshots/01-login.png)
 
 ### 2. Admin Dashboard
-
 ![Admin Dashboard](docs/screenshots/02-admin-dashboard.png)
 
 ### 3. User Management
-
 ![User Management](docs/screenshots/03-users.png)
 
 ### 4. Department Management
-
 ![Department Management](docs/screenshots/04-departments.png)
 
-### 5. Task Management
+### 5. Task Details and Comments
+![Task Details and Comments](docs/screenshots/06-task-details.png)
 
-![Task Management](docs/screenshots/05-tasks.png)
-
-### 6. Task Details and Comments
-
-![Task Details](docs/screenshots/06-task-details.png)
-
-### 7. Department Manager Dashboard
-
+### 6. Department Manager Dashboard
 ![Department Manager Dashboard](docs/screenshots/07-manager-dashboard.png)
 
-### 8. Employee Tasks
+### 7. Employee Dashboard and Tasks
+![Employee Dashboard and Tasks](docs/screenshots/08-employee-tasks.png)
 
-![Employee Tasks](docs/screenshots/08-employee-tasks.png)
-
-### 9. Notifications
-
+### 8. Notifications
 ![Notifications](docs/screenshots/09-notifications.png)
 
-### 10. Task Activity History
+### 9. Employee My Tasks
+![Employee My Tasks](docs/screenshots/11-employee-my-tasks.png)
 
-![Task Activity History](docs/screenshots/10-task-history.png)
+### 10. Task Reports
+![Task Reports](docs/screenshots/12-task-reports.png)
 
-*Add the actual screenshot files to the specified directory before publishing the repository.*
+### 11. Employee Notifications
+![Employee Notifications](docs/screenshots/13-employee-notifications.png)
+
+---
+
+All screenshots are stored in the `docs/screenshots/` directory and demonstrate the application's main functionality across different user roles.
 
 ---
 
