@@ -1,0 +1,817 @@
+{
+  "@@locale": "ar",
+  "appTitle": "نظام إدارة المهام",
+  "overview": "نظرة عامة",
+  "tasks": "المهام",
+  "myTasks": "مهامي",
+  "reports": "التقارير",
+  "notifications": "الإشعارات",
+  "more": "المزيد",
+  "profile": "الملف الشخصي",
+  "signOut": "تسجيل الخروج",
+  "userManagement": "إدارة المستخدمين",
+  "departmentManagement": "إدارة الأقسام",
+  "name": "الاسم",
+  "email": "البريد الإلكتروني",
+  "role": "الدور الوظيفي",
+  "department": "القسم",
+  "notAssigned": "غير محدد",
+  "language": "اللغة",
+  "english": "English",
+  "arabic": "العربية",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "retry": "إعادة المحاولة",
+  "previous": "السابق",
+  "next": "التالي",
+  "loading": "جارٍ التحميل…",
+  "unknownError": "حدث خطأ. يُرجى المحاولة مرة أخرى.",
+  "pending": "قيد الانتظار",
+  "inProgress": "قيد التنفيذ",
+  "onHold": "معلّقة",
+  "completed": "مكتملة",
+  "cancelled": "ملغاة",
+  "low": "منخفضة",
+  "medium": "متوسطة",
+  "high": "عالية",
+  "urgent": "عاجلة",
+  "admin": "مسؤول النظام",
+  "departmentManager": "مدير القسم",
+  "employee": "موظف",
+  "overdue": "متأخرة",
+  "dueToday": "موعدها اليوم",
+  "dueTomorrow": "موعدها غدًا",
+  "dueInDays": "موعدها بعد {count} أيام",
+  "@@dueInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueOn": "موعدها {date}",
+  "@@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "createdOn": "أُنشئت في {date}",
+  "@@createdOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeUser": "مرحبًا، {name}",
+  "@@welcomeUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "selectLanguage": "اختر اللغة",
+  "languageChanged": "تم تغيير اللغة",
+  "sessionLoading": "جارٍ استعادة جلستك…",
+  "noTasks": "لم يتم العثور على مهام",
+  "noNotifications": "أنت مطّلع على كل جديد",
+  "applyFilters": "تطبيق عوامل التصفية",
+  "clear": "مسح",
+  "allStatuses": "كل الحالات",
+  "allPriorities": "كل الأولويات",
+  "allDepartments": "كل الأقسام",
+  "allEmployees": "كل الموظفين",
+  "emptyNotifications": "أنت مطّلع على كل جديد",
+  "allRoles": "كل الأدوار",
+  "allStatusesUsers": "كل حالات الحساب",
+  "active": "نشط",
+  "inactive": "غير نشط",
+  "day": "يوم",
+  "week": "أسبوع",
+  "month": "شهر",
+  "statusLabel": "الحالة",
+  "priorityLabel": "الأولوية",
+  "statusFilter": "الحالة: {status}",
+  "@@statusFilter": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "priorityFilter": "الأولوية: {priority}",
+  "@@priorityFilter": {
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "prioritySuffix": "الأولوية {priority}",
+  "@@prioritySuffix": {
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAll": "مسح الكل",
+  "noDepartment": "لا يوجد قسم",
+  "departmentNotAssigned": "لم يتم تعيين قسم",
+  "responsible": "المسؤول",
+  "dueDate": "تاريخ الاستحقاق",
+  "unknownUser": "المستخدم {id}",
+  "@@unknownUser": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "saveChanges": "حفظ التغييرات",
+  "createTask": "إنشاء مهمة",
+  "editTask": "تعديل المهمة",
+  "deleteTask": "حذف المهمة",
+  "createUser": "إنشاء مستخدم",
+  "editUser": "تعديل المستخدم",
+  "createDepartment": "إنشاء قسم",
+  "editDepartment": "تعديل القسم",
+  "taskTitle": "العنوان",
+  "description": "الوصف",
+  "searchTasks": "ابحث في المهام بالعنوان",
+  "searchUsers": "ابحث بالاسم أو البريد الإلكتروني",
+  "createTaskTooltip": "إنشاء مهمة",
+  "refreshTasks": "تحديث المهام",
+  "clearSearch": "مسح البحث",
+  "overdueTasks": "{count} متأخرة",
+  "@@overdueTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAllTasks": "عرض كل المهام",
+  "totalTasks": "إجمالي المهام",
+  "departmentTasks": "مهام القسم",
+  "overdueLabel": "متأخرة",
+  "completedLabel": "مكتملة",
+  "pendingLabel": "قيد الانتظار",
+  "inProgressLabel": "قيد التنفيذ",
+  "openTasks": "المهام المفتوحة",
+  "reportsAnalytics": "التقارير والتحليلات",
+  "departmentDetails": "تفاصيل القسم",
+  "userDetails": "تفاصيل المستخدم",
+  "taskDetails": "تفاصيل المهمة",
+  "departmentCreated": "تم إنشاء القسم بنجاح.",
+  "departmentUpdated": "تم تحديث القسم بنجاح.",
+  "userCreated": "تم إنشاء المستخدم بنجاح.",
+  "userUpdated": "تم تحديث المستخدم بنجاح.",
+  "commentAdded": "تمت إضافة التعليق.",
+  "attachmentUploaded": "تم رفع المرفق.",
+  "cancelAction": "إلغاء",
+  "deleteTaskConfirm": "هل تريد حذف المهمة؟",
+  "deleteTaskDescription": "سيتم حذف هذه المهمة نهائيًا.",
+  "noTaskFound": "لم يتم العثور على المهمة.",
+  "noUserFound": "لم يتم العثور على المستخدم.",
+  "noDepartmentFound": "لم يتم العثور على القسم.",
+  "noComments": "لا توجد تعليقات بعد.",
+  "noAttachments": "لا توجد مرفقات بعد.",
+  "noTaskHistory": "لا يتوفر سجل لهذه المهمة.",
+  "noAssignments": "لم يتم تعيين مستخدمين بعد.",
+  "manage": "إدارة",
+  "postComment": "إضافة تعليق",
+  "editComment": "تعديل التعليق",
+  "editCommentTooltip": "تعديل التعليق",
+  "deleteComment": "حذف التعليق",
+  "deleteCommentTooltip": "حذف التعليق",
+  "deleteCommentConfirm": "هل أنت متأكد من حذف هذا التعليق؟",
+  "commentUpdated": "تم تحديث التعليق.",
+  "commentDeleted": "تم حذف التعليق.",
+  "enterComment": "أدخل تعليقًا.",
+  "commentText": "التعليق",
+  "delete": "حذف",
+  "attachments": "المرفقات",
+  "history": "السجل",
+  "createAssignment": "حفظ التعيينات",
+  "tryAgain": "حاول مرة أخرى",
+  "dismiss": "إغلاق",
+  "markAllRead": "تحديد الكل كمقروء",
+  "signOutTooltip": "تسجيل الخروج",
+  "chooseDate": "اختر {label}",
+  "@@chooseDate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "clearDate": "مسح {label}",
+  "@@clearDate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDepartment": "اختر قسمًا",
+  "departmentLabel": "القسم",
+  "employeeLabel": "الموظف",
+  "trendInterval": "الفترة الزمنية للمخطط",
+  "searchDepartments": "البحث عن الأقسام بالاسم",
+  "permissionTaskManage": "ليس لديك صلاحية لإدارة المهام.",
+  "permissionUserManage": "ليس لديك صلاحية لإدارة المستخدمين.",
+  "permissionDepartmentManage": "ليس لديك صلاحية لإدارة الأقسام.",
+  "permissionDepartmentView": "ليس لديك صلاحية لعرض هذا القسم.",
+  "permissionUserView": "ليس لديك صلاحية لعرض هذا المستخدم.",
+  "noActiveEmployees": "لا يوجد موظفون نشطون متاحون للتعيين.",
+  "searchTaskEmpty": "لا توجد مهام تطابق عوامل التصفية.",
+  "loadingTasks": "جارٍ تحميل المهام…",
+  "loadingUsers": "جارٍ تحميل المستخدمين…",
+  "loadingDepartments": "جارٍ تحميل الأقسام…",
+  "loginTitle": "سجّل الدخول إلى حسابك",
+  "emailAddress": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "signIn": "تسجيل الدخول",
+  "emailRequired": "أدخل بريدك الإلكتروني.",
+  "passwordRequired": "أدخل كلمة المرور.",
+  "noDepartmentsConfigured": "لم يتم إعداد أي أقسام بعد.",
+  "loadingDepartmentSummary": "جارٍ تحميل ملخص الأقسام...",
+  "reportsUnavailable": "التقارير غير متاحة الآن.",
+  "unreadNotifications": "إشعارات غير مقروءة",
+  "markRead": "تحديد كمقروء",
+  "refresh": "تحديث",
+  "clearFilters": "مسح عوامل التصفية",
+  "allRolesLabel": "كل الأدوار",
+  "allStatusesLabel": "كل الحالات",
+  "departmentSearchHint": "ابحث في الأقسام",
+  "userSearchHint": "ابحث عن المستخدمين",
+  "dueDateOptional": "تاريخ الاستحقاق (اختياري)",
+  "taskInformation": "معلومات المهمة",
+  "schedulingDepartment": "الجدولة والقسم",
+  "accountDetails": "تفاصيل الحساب",
+  "accessDepartment": "الصلاحيات والقسم",
+  "departmentInformation": "معلومات القسم",
+  "activeEmployeesTip": "اختر موظفًا واحدًا أو أكثر، ثم حدد موظفًا مسؤولًا واحدًا",
+  "assigneeRemovalNote": "لا يمكن إزالة المكلّفين الحاليين من هنا.",
+  "comments": "التعليقات",
+  "noNotificationsYet": "لا توجد إشعارات بعد.",
+  "updatedAt": "آخر تحديث {date}",
+  "@@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentCount": "{count} أقسام",
+  "@@departmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "employeeCount": "{count} موظفين",
+  "@@employeeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskCount": "{count} مهام",
+  "@@taskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeBack": "مرحبًا بعودتك",
+  "loginSubtitle": "سجّل الدخول باستخدام حساب مؤسستك للمتابعة.",
+  "organizationAccessNote": "تدير مؤسستك صلاحياتك ومساحة عملك.",
+  "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "brandSlogan": "خطط بوضوح، وأنجز معًا.",
+  "search": "بحث",
+  "creatorUnavailable": "المنشئ غير متاح",
+  "addTask": "أضف مهمة",
+  "updateTaskInfo": "تحديث معلومات المهمة",
+  "sectionTaskSubtitle": "أضف عنوانًا واضحًا ووصفًا للمهمة.",
+  "sectionScheduleSubtitle": "حدد الأولوية وتاريخ الاستحقاق والقسم.",
+  "noDueDate": "لا يوجد تاريخ استحقاق",
+  "chooseDueDate": "اختر تاريخ الاستحقاق",
+  "clearDueDate": "مسح تاريخ الاستحقاق",
+  "yourDepartmentUnavailable": "القسم الخاص بك غير متاح.",
+  "enterTaskField": "أدخل {field} للمهمة.",
+  "@@enterTaskField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "titleTooLong": "يجب ألا يتجاوز عنوان المهمة 255 حرفًا.",
+  "selectDepartmentError": "اختر قسمًا.",
+  "companyOverview": "نظرة عامة على الشركة",
+  "departmentTaskStatus": "حالات مهام القسم",
+  "departmentTaskPriority": "أولويات مهام القسم",
+  "departments": "الأقسام",
+  "companyTaskTotals": "إجمالي المهام ونسبة إنجازها في الشركة",
+  "quickActions": "إجراءات سريعة",
+  "manageUsers": "إدارة المستخدمين",
+  "manageDepartments": "إدارة الأقسام",
+  "departmentTasksAction": "مهام القسم",
+  "teamAssignments": "تعيينات الفريق",
+  "teamAssignmentsDescription": "المهام المعيّنة حاليًا وعدد المهام التي يتحمل الموظفون مسؤوليتها. هذه أعداد للتعيين وليست مقياسًا للإنتاجية.",
+  "myTasksHeader": "مهامي",
+  "myTasksDescription": "نظرة سريعة على المهام المعيّنة لك",
+  "openMyTasks": "فتح مهامي",
+  "tasksLabel": "المهام",
+  "completion": "الإنجاز",
+  "noDepartmentStatistics": "لا توجد إحصاءات للأقسام وفق عوامل التصفية المحددة.",
+  "departmentStatisticsDescription": "ستظهر إجماليات الأقسام عند توفر بيانات التقارير.",
+  "noTeamAssignments": "لا توجد تعيينات للفريق لعرضها",
+  "teamAssignmentsEmptyDescription": "ستظهر إجماليات تعيينات الموظفين عند توفر بيانات التقارير.",
+  "assignedTasks": "المهام المعيّنة",
+  "assignedCount": "{count} معيّنة",
+  "@@assignedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "responsibleCount": "المسؤولية عن {count}",
+  "@@responsibleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingCount": "{count} قيد الانتظار",
+  "@@pendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inProgressCount": "{count} قيد التنفيذ",
+  "@@inProgressCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAssignedTasks": "لا توجد مهام معيّنة بعد",
+  "assignedTasksAppear": "ستظهر هنا المهام المعيّنة لك.",
+  "dueTodayWithDate": "موعدها اليوم · {date}",
+  "@@dueTodayWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueTomorrowWithDate": "موعدها غدًا · {date}",
+  "@@dueTomorrowWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueWithDate": "متأخرة · {date}",
+  "@@overdueWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueInDaysWithDate": "موعدها بعد {count} أيام · {date}",
+  "@@dueInDaysWithDate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDateWithDate": "موعدها {date}",
+  "@@dueDateWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "viewReports": "عرض التقارير",
+  "assigned": "مُعيّنة",
+  "responsibleCountLabel": "مسؤول",
+  "unavailableData": "تعذر تحميل بيانات لوحة المعلومات.",
+  "loadingOverview": "جارٍ تحميل النظرة العامة…",
+  "unreadCount": "{count} غير مقروءة",
+  "@@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateUnavailable": "التاريخ غير متاح",
+  "newNotificationsAppear": "ستظهر الإشعارات الجديدة هنا.",
+  "notificationsUnavailable": "تعذر تحميل الإشعارات.",
+  "created": "تاريخ الإنشاء",
+  "notSet": "غير محدد",
+  "taskCreatedAction": "تم إنشاء المهمة",
+  "taskUpdatedAction": "تم تحديث المهمة",
+  "statusChangedAction": "تم تغيير الحالة",
+  "taskAssignedAction": "تم تعيين المهمة",
+  "commentAddedAction": "تمت إضافة تعليق",
+  "attachmentAddedAction": "تمت إضافة مرفق",
+  "assigneeScopeAnyDepartment": "اختر موظفين نشطين من أي قسم.",
+  "assigneeScopeDepartment": "اختر موظفين نشطين من قسمك.",
+  "assignmentTip": "اختر موظفًا واحدًا أو أكثر، ثم حدد موظفًا مسؤولًا واحدًا.",
+  "assigneeApiLimit": "لا يمكن إزالة المكلّفين الحاليين باستخدام الواجهة المتاحة.",
+  "assigneeIneligible": "أصبح أحد المكلّفين الحاليين أو أكثر غير نشط أو غير مؤهل. لا تسمح الواجهة المتاحة بإزالتهم، لذلك تعذر تحديث التعيينات.",
+  "manageAssignees": "إدارة المكلّفين",
+  "close": "إغلاق",
+  "noDepartmentOption": "لا يوجد قسم",
+  "requestTimedOut": "انتهت مهلة الطلب. تحقق من اتصالك وحاول مرة أخرى.",
+  "connectionFailed": "تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "requestFailed": "تعذر إكمال الطلب.",
+  "validationFailed": "يرجى التحقق من المعلومات التي أدخلتها.",
+  "permissionDenied": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+  "sessionExpired": "انتهت صلاحية جلستك. يُرجى تسجيل الدخول مجددًا.",
+  "resourceNotFound": "تعذر العثور على العنصر المطلوب.",
+  "tooManyAttempts": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "serverFailure": "حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.",
+  "validationGeneric": "يرجى التحقق من المعلومات التي أدخلتها.",
+  "userActionDeactivate": "إلغاء التفعيل",
+  "userActionActivate": "تفعيل",
+  "deactivateUser": "إلغاء تفعيل المستخدم",
+  "activateUser": "تفعيل المستخدم",
+  "deactivateUserConfirm": "هل تريد إلغاء تفعيل المستخدم؟",
+  "userDeactivateSelf": "لا يمكنك إلغاء تفعيل حسابك.",
+  "userDeactivated": "تم إلغاء تفعيل المستخدم بنجاح.",
+  "userActivated": "تم تفعيل المستخدم بنجاح.",
+  "userUpdatedReadError": "تعذر قراءة بيانات المستخدم المحدّثة.",
+  "userSavedReadError": "تعذر قراءة بيانات المستخدم المحفوظة.",
+  "lastUpdated": "آخر تحديث",
+  "userId": "معرّف المستخدم",
+  "filterByRole": "تصفية حسب الدور",
+  "filterByStatus": "تصفية حسب الحالة",
+  "noUsersYet": "لا يوجد مستخدمون بعد",
+  "createUserPrompt": "أنشئ مستخدمًا للبدء.",
+  "allAccountStatuses": "كل حالات الحساب",
+  "selectRole": "اختر دورًا.",
+  "selectSupportedRole": "اختر دورًا مدعومًا.",
+  "departmentNoAccess": "ليس لديك صلاحية لعرض هذا القسم.",
+  "userNoAccess": "ليس لديك صلاحية لعرض هذا المستخدم.",
+  "departmentNotFound": "لم يتم العثور على القسم.",
+  "myWorkspace": "مساحة عملي",
+  "notAvailableYet": "غير متاح حاليًا",
+  "systemOverview": "نظرة عامة على النظام",
+  "totalUsers": "إجمالي المستخدمين",
+  "employeeStatistics": "إحصاءات الموظف",
+  "filters": "عوامل التصفية",
+  "filterSectionStatusPriority": "الحالة والأولوية",
+  "filterSectionAssignment": "التكليف والمواعيد",
+  "filterSectionSorting": "الترتيب",
+  "fromDate": "من تاريخ",
+  "toDate": "إلى تاريخ",
+  "employeeStatsEmpty": "لا توجد إحصاءات للموظف وفق عوامل التصفية المحددة.",
+  "taskReports": "تقارير المهام",
+  "createdBy": "أنشأه",
+  "updateStatus": "تحديث الحالة",
+  "usersCount": "{count} مستخدمين",
+  "@@usersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userCount": "مستخدم واحد ({count})",
+  "@@userCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountHolderDescription": "أدخل بيانات صاحب الحساب وبيانات تسجيل الدخول.",
+  "updateAccountInfo": "تحديث معلومات الحساب",
+  "addNewAccount": "إضافة حساب جديد",
+  "fullName": "الاسم الكامل",
+  "userNameRequired": "أدخل الاسم.",
+  "newPasswordOptional": "كلمة مرور جديدة (اختياري)",
+  "departmentNotRequiredForAdmins": "القسم (غير مطلوب للمسؤولين)",
+  "emailEnter": "أدخل عنوان البريد الإلكتروني.",
+  "passwordEnter": "أدخل كلمة المرور.",
+  "passwordLength": "يجب أن تتراوح كلمة المرور بين 8 و128 حرفًا.",
+  "accountCannotDeactivate": "لا يمكن تعطيل هذا الحساب",
+  "unnamedUser": "مستخدم بلا اسم",
+  "emailNotProvided": "لم يُقدّم عنوان بريد إلكتروني",
+  "accountStatus": "حالة الحساب",
+  "usersCouldNotLoad": "تعذّر تحميل المستخدمين.",
+  "searchNameEmail": "البحث بالاسم أو البريد الإلكتروني",
+  "filterByDepartment": "تصفية حسب القسم",
+  "noMatchingUsers": "لا يوجد مستخدمون مطابقون",
+  "adjustSearchFilters": "جرّب تعديل البحث أو عوامل التصفية.",
+  "anyDate": "أي تاريخ",
+  "totalTasksMetric": "إجمالي المهام: {count}",
+  "@@totalTasksMetric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusMetric": "{status}: {count}",
+  "@@statusMetric": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueTasksMetric": "المهام المتأخرة: {count}",
+  "@@overdueTasksMetric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completionRate": "نسبة الإنجاز: {rate}٪",
+  "@@completionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "assignedTasksMetric": "المهام المسندة: {count}",
+  "@@assignedTasksMetric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "responsibleTasksMetric": "المهام المسندة إليّ: {count}",
+  "@@responsibleTasksMetric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueAssignedTasksMetric": "المهام المسندة المتأخرة: {count}",
+  "@@overdueAssignedTasksMetric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completionRateLabel": "نسبة الإنجاز",
+  "reportStatusDistribution": "توزيع الحالات",
+  "reportPriorityDistribution": "توزيع الأولويات",
+  "completionTransitions": "انتقالات المهام إلى حالة الإنجاز",
+  "completionTransitionsDescription": "يعرض هذا المخطط عدد المهام التي انتقلت إلى حالة الإنجاز خلال الفترة المحددة.",
+  "departmentStatistics": "إحصاءات الأقسام",
+  "currentAssignmentsOnly": "تعرض الإحصاءات الحالية فقط الإسنادات النشطة في وقت الطلب.",
+  "snapshotMetricDescription": "المهام المسندة والمهام المتأخرة ونسبة الإنجاز هي مقاييس حالية. أما عدد المهام المكتملة فيعتمد على الفترة المحددة.",
+  "noCompletionTransitions": "لم تُسجّل انتقالات إلى حالة الإنجاز ضمن هذه الفترة.",
+  "adminWorkspace": "مساحة عمل المسؤول",
+  "managerWorkspace": "مساحة عمل مدير القسم",
+  "signedInAs": "تم تسجيل الدخول باسم {name}",
+  "@@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewTasksAccount": "عرض المهام وإدارة الحساب.",
+  "chooseDateLabel": "اختيار {label}",
+  "@@chooseDateLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "accountIdentityDetails": "أدخل بيانات صاحب الحساب وبيانات تسجيل الدخول.",
+  "chooseRoleDepartment": "اختر الدور والقسم المطلوب.",
+  "assignedUsers": "المستخدمون المعيّنون",
+  "refreshComments": "تحديث التعليقات",
+  "addComment": "إضافة تعليق",
+  "uploadAttachment": "رفع مرفق",
+  "departmentId": "معرّف القسم",
+  "departmentFormIntro": "أضف اسماً مميزاً ووصفاً اختيارياً.",
+  "departmentName": "اسم القسم",
+  "optionalDescription": "الوصف (اختياري)",
+  "refreshDepartments": "تحديث الأقسام",
+  "managementSection": "الإدارة",
+  "manageAccountsAccess": "إدارة حسابات الشركة وصلاحيات الوصول.",
+  "manageDepartmentsDescriptions": "إدارة أقسام الشركة وأوصافها.",
+  "taskManagementSection": "إدارة المهام",
+  "createTrackWork": "إنشاء الأعمال ومتابعتها بين الفرق.",
+  "reviewTaskTrends": "مراجعة اتجاهات المهام وإحصاءات الفرق.",
+  "organizationOverview": "إليك نظرة عامة على مؤسستك.",
+  "totalDepartmentsLabel": "إجمالي الأقسام",
+  "departmentCountExplanation": "يعتمد إجمالي الأقسام على مجموعة بيانات API الكاملة.",
+  "dashboardStatsUnavailable": "بعض إحصاءات لوحة المعلومات غير متاحة بعد.",
+  "comingSoonLabel": "قريبًا",
+  "trash": "سلة المهملات",
+  "trashTasks": "المهام المحذوفة",
+  "trashTooltip": "عرض المهام المحذوفة",
+  "archive": "الأرشيف",
+  "archives": "الأرشيفات",
+  "archiveTooltip": "عرض الأرشيفات",
+  "restore": "استعادة",
+  "restoreTooltip": "استعادة المهمة",
+  "forceArchive": "الأرشفة",
+  "forceArchiveTooltip": "أرشفة دائمة للمهمة",
+  "archiveConfirm": "أرشفة المهمة؟",
+  "archiveConfirmDescription": "هذه العملية لا يمكن التراجع عنها. سيتم نقل المهمة إلى الأرشيف بشكل دائم.",
+  "errorRestoreFailed": "فشل في استعادة المهمة. يُرجى المحاولة مرة أخرى.",
+  "errorArchiveFailed": "فشل في الأرشفة. يُرجى المحاولة مرة أخرى.",
+  "errorRestoreActive": "يمكن استعادة المهام المحذوفة فقط.",
+  "errorArchiveActive": "يمكن أرشفة المهام النشطة فقط.",
+  "errorNoPermission": "لا يمكنك أداء هذا الإجراء.",
+  "loadingArchives": "جاري تحميل الأرشيفات…",
+  "emptyArchives": "لا توجد أرشيفات",
+  "errorArchives": "فشل في تحميل الأرشيفات. يُرجى المحاولة مرة أخرى.",
+  "archiveDetail": "تفاصيل الأرشيف",
+  "archiveTask": "المهمة",
+  "archiveStatus": "الحالة",
+  "archivePriority": "الأولوية",
+  "archiveCreated": "مُنشأ",
+  "archiveArchived": "أُرشِف",
+  "archiveArchiver": "أُرشِف من قبل",
+  "archiveAssignments": "المهام المسندة",
+  "archiveAssignmentResponsible": "المسؤول",
+  "archiveComments": "التعليقات",
+  "archiveComment": "تعليق",
+  "archiveCommentDeleted": "تعليق محذوف",
+  "archiveAttachments": "الملفات المرفقة",
+  "archiveAttachmentName": "اسم الملف",
+  "archiveAttachmentType": "النوع",
+  "archiveAttachmentSize": "الحجم",
+  "archiveAttachmentUploaded": "تم الرفع",
+  "archiveAttachmentCleanup": "حالة التنظيف",
+  "archiveAttachmentAttempts": "المحاولات",
+  "archiveAttemptedAt": "المحاولة في",
+  "archiveCompletedAt": "تم الانتهاء في",
+  "noMoreItems": "لا توجد عناصر إضافية",
+  "deleteDepartment": "حذف القسم",
+  "deleteDepartmentConfirm": "هل أنت متأكد من حذف هذا القسم؟",
+  "departmentDeleted": "تم حذف القسم بنجاح.",
+  "employeesCountLabel": "الموظفون",
+  "tasksCountLabel": "المهام",
+  "removeAssignee": "إزالة المكلف",
+  "removeAssigneeConfirm": "هل أنت متأكد من إزالة هذا المكلف؟",
+  "cannotRemoveResponsible": "لا يمكن إزالة المسؤول الوحيد. يُرجى تعيين مسؤول آخر أولًا.",
+  "assigneeRemoved": "تم إزالة المكلف.",
+  "completedAt": "تاريخ الإكمال",
+  "recentActivities": "الأنشطة الأخيرة",
+  "recentActivitiesEmpty": "لا توجد أنشطة حديثة",
+  "activityCreated": "إنشاء مهمة",
+  "activityUpdated": "تحديث مهمة",
+  "activityStatusChanged": "تغيير الحالة",
+  "activityDueDateChanged": "تغيير تاريخ الاستحقاق",
+  "activityPriorityChanged": "تغيير الأولوية",
+  "activityDeleted": "حذف مهمة",
+  "activityRestored": "استعادة مهمة",
+  "activityUnknown": "نشاط",
+  "activityBy": "بواسطة",
+  "activityOnTask": "على المهمة",
+  "recentActivitiesFailed": "فشل في تحميل الأنشطة الأخيرة",
+  "retryActivities": "إعادة تحميل الأنشطة",
+  "remove": "إزالة",
+  "upcomingTasks": "المهام القادمة",
+  "upcomingTasksDescription": "المهام المستحقة خلال الأيام الثلاثة القادمة",
+  "noUpcomingTasks": "لا توجد مهام قادمة",
+  "upcomingTasksEmptyDescription": "ستظهر المهام المعيّنة لك ذات تواريخ الاستحقاق في الأيام الثلاثة القادمة هنا.",
+  "assignedToLabel": "الموظف المعين",
+  "notOverdueTasks": "غير متأخرة",
+  "sortByLabel": "ترتيب حسب",
+  "noSorting": "بدون ترتيب",
+  "sortCreatedAt": "تاريخ الإنشاء",
+  "sortDueDate": "تاريخ الاستحقاق",
+  "sortPriority": "الأولوية",
+  "sortStatus": "الحالة",
+  "sortTitle": "العنوان",
+  "sortDirectionLabel": "الاتجاه",
+  "ascending": "تصاعدي",
+  "descending": "تنازلي",
+  "forgotPassword": "نسيت كلمة المرور",
+  "forgotPasswordLink": "نسيت كلمة المرور؟",
+  "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
+  "forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.",
+  "resetPassword": "إعادة تعيين كلمة المرور",
+  "resetPasswordTitle": "أدخل كلمة مرور جديدة",
+  "resetPasswordSubtitle": "أدخل بريدك الإلكتروني ورمز إعادة التعيين وكلمة المرور الجديدة أدناه.",
+  "resetLinkSent": "إذا كان هناك حساب لهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة تعيين كلمة المرور.",
+  "resetAnother": "إرسال رابط آخر",
+  "sendResetLinkButton": "إرسال رابط إعادة التعيين",
+  "resetToken": "رمز إعادة التعيين",
+  "resetTokenHint": "أدخل الرمز من بريد إعادة التعيين",
+  "resetTokenRequired": "الرجاء إدخال رمز إعادة التعيين.",
+  "newPassword": "كلمة مرور جديدة",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordsDoNotMatch": "كلمات المرور غير متطابقة.",
+  "resetPasswordButton": "إعادة تعيين كلمة المرور",
+  "passwordResetSuccess": "تم إعادة تعيين كلمة المرور بنجاح. يُرجى تسجيل الدخول باستخدام كلمة المرور الجديدة.",
+  "transitionsForDate": "انتقالات في {dateKey}",
+  "@@transitionsForDate": {
+    "placeholders": {
+      "dateKey": {
+        "type": "String"
+      }
+    }
+  },
+  "transitionsCount": "{count, plural, =0 {لا انتقالات} =1 {انتقال واحد} =2 {انتقالان} few {{count} انتقالات} many {{count} انتقالاً} other {{count} انتقالاً}} في هذا التاريخ",
+  "@@transitionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transitionsDescription": "تُظهر هذه السجلات المهام التي انتقلت إلى حالة الإنجاز في هذا التاريخ.",
+  "applyButton": "تطبيق",
+  "invalidDateRange": "يجب أن يكون تاريخ البدء في أو قبل تاريخ الانتهاء.",
+  "tasksCompletedOnDate": "{count, plural, =0 {لم تُنجز أي مهمة} =1 {تم إنجاز مهمة واحدة} =2 {تم إنجاز مهمتين} few {{count} مهام} many {{count} مهمة} other {{count} مهمة}} في هذا اليوم.",
+  "statusSemantic": "الحالة: {label}",
+  "prioritySemantic": "الأولوية: {label}",
+  "taskRestored": "تمت استعادة المهمة بنجاح.",
+  "taskArchived": "تمت أرشفة المهمة بنجاح.",
+  "archiveNotFound": "الأرشيف غير موجود.",
+  "noAdditionalDetails": "لا توجد تفاصيل إضافية متاحة.",
+  "unavailableValue": "غير متاح",
+  "retryComments": "إعادة محاولة تحميل التعليقات",
+  "retryAttachments": "إعادة محاولة تحميل المرفقات",
+  "commentTooLong": "يجب ألا يتجاوز التعليق 2000 حرف.",
+  "uploadingAttachment": "جارٍ رفع المرفق…",
+  "uploadingPercent": "جارٍ الرفع {percent}٪",
+  "downloadOpenTooltip": "تنزيل وفتح {fileName}",
+  "uploadedBy": "بواسطة {name}",
+  "imageNotDisplayed": "تعذر عرض هذه الصورة.",
+  "deleteTaskDialogContent": "ستُزال {title} من قوائم المهام، وسيُحتفظ بسجلها وسجلاتها المرتبطة.",
+  "ofTotalTasks": "من {count} مهمة",
+  "unknownLabel": "غير معروف",
+  "imageDownloadFailed": "تعذر تنزيل الصورة.",
+  "fileTypeNotSupported": "نوع الملف هذا غير مدعوم.",
+  "fileSizeUnknown": "تعذر تحديد حجم الملف المحدد.",
+  "attachmentTooLarge": "يجب ألا يتجاوز المرفق 10 ميغابايت.",
+  "fileNotAccessible": "تعذر الوصول إلى الملف المحدد على هذا الجهاز.",
+  "filePickerFailed": "تعذر فتح منتقي الملفات.",
+  "attachmentUploadFailed": "تعذر رفع المرفق.",
+  "fileOpenFailed": "تعذر فتح الملف الذي تم تنزيله.",
+  "attachmentDownloadFailed": "تعذر تنزيل المرفق أو فتحه.",
+  "noDepartmentsMatch": "لا توجد أقسام مطابقة لبحثك.",
+  "noDepartmentsYet": "لا توجد أقسام بعد.",
+  "tryDifferentSearch": "جرّب مصطلح بحث آخر.",
+  "createDepartmentPrompt": "أنشئ قسماً لتنظيم العمل.",
+  "departmentNameRequired": "أدخل اسم القسم.",
+  "departmentNameTooLong": "يجب ألا يتجاوز اسم القسم 255 حرفاً.",
+  "descriptionTooLong": "يجب ألا يتجاوز الوصف 255 حرفاً.",
+  "updateDepartmentInfo": "تحديث معلومات القسم",
+  "addDepartment": "إضافة قسم",
+  "noDescriptionProvided": "لم يتم تقديم وصف.",
+  "userDetailsReadError": "تعذر قراءة تفاصيل المستخدم.",
+  "deactivateUserDialogContent": "لن يتمكن {name} من الوصول إلى النظام بعد الآن.",
+  "notificationsResponseUnreadable": "تعذر قراءة استجابة الإشعارات.",
+  "notificationUpdateUnverified": "تعذر التحقق من تحديث الإشعار.",
+  "departmentTotalsCompletion": "مجموع المهام والإنجاز حسب الأقسام",
+  "invalidDateRangeTitle": "نطاق تاريخ غير صالح",
+  "backButton": "رجوع",
+  "filteredTransitions": "الانتقالات المفلترة: {shown} من {total} تاريخ",
+  "totalTransitionDates": "تواريخ الانتقالات الإجمالية: {count}",
+  "transitionsShort": "{count, plural, =1 {انتقال واحد} =2 {انتقالان} few {{count} انتقالات} many {{count} انتقالاً} other {{count} انتقال}}",
+  "employeeDetails": "تفاصيل الموظف",
+  "departmentEmployees": "موظفو القسم",
+  "viewDepartmentEmployees": "عرض موظفي القسم",
+  "companyDepartments": "أقسام الشركة",
+  "employeesCount": "الموظفون: {count}",
+  "chooseOption": "اختر {label}"
+}
