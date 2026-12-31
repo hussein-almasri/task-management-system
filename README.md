@@ -455,8 +455,7 @@ The video should cover:
 - Application navigation and notifications.
 
 **Required video duration:** 5–7 minutes.
-https://youtu.be/pKmNAMiL_YI
-
+https://youtu.be/TKo-PhqpOAs
 ---
 
 ## Testing Checklist
