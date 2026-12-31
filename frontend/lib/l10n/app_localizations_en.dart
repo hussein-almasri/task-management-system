@@ -10,7 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Task Management System';
+  String get appTitle => 'NexaWork';
+
+  @override
+  String get appSubtitle => 'Smart Task & Team Management System';
 
   @override
   String get overview => 'Overview';

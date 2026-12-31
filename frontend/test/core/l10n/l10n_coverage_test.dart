@@ -42,9 +42,13 @@ void main() {
       // Language-name keys are intentionally left in English so users can
       // recognize the language they are switching to/from.
       final languageNames = {'english', 'arabic', 'language'};
+      // Brand keys are intentionally identical in every locale: the product
+      // name is a proper noun and is never translated.
+      final brandNames = {'appTitle'};
       for (final key in en.keys) {
         if (key.startsWith('@@')) continue;
         if (languageNames.contains(key)) continue;
+        if (brandNames.contains(key)) continue;
         final enVal = en[key] as String?;
         final arVal = ar[key] as String?;
         if (enVal == null || arVal == null) continue;

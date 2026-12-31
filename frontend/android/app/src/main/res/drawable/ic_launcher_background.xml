@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background layer of the adaptive launcher icon. The gradient matches the
+     blue-to-purple colors of the NexaWork logo so the icon edges blend. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="45"
+        android:endColor="#332292"
+        android:startColor="#1744A3"
+        android:type="linear" />
+</shape>

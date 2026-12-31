@@ -247,25 +247,65 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Compact navy brand tile shown in the top corner of the login screen,
-/// matching the mark used in the Stitch reference design.
+/// NexaWork logo and application name shown in the top corner of the login
+/// screen. Falls back to the legacy navy tile if the logo asset is missing.
 class _BrandMark extends StatelessWidget {
   const _BrandMark();
 
+  static const logoAsset = 'assets/images/nexawork_logo.png';
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: AppTheme.navy,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Icon(
-        Icons.checklist_rounded,
-        color: Colors.white,
-        size: 26,
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Image.asset(
+          logoAsset,
+          width: 56,
+          height: 56,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppTheme.navy,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.checklist_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppLocalizations.of(context).appTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: AppTheme.navy,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                AppLocalizations.of(context).appSubtitle,
+                style: const TextStyle(
+                  color: AppTheme.mutedText,
+                  fontSize: 11.5,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

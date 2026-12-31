@@ -10,7 +10,10 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'نظام إدارة المهام';
+  String get appTitle => 'NexaWork';
+
+  @override
+  String get appSubtitle => 'نظام ذكي لإدارة المهام والفرق';
 
   @override
   String get overview => 'نظرة عامة';

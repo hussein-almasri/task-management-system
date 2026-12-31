@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
-  "appTitle": "Task Management System",
+  "appTitle": "NexaWork",
+  "appSubtitle": "Smart Task & Team Management System",
   "overview": "Overview",
   "tasks": "Tasks",
   "myTasks": "My Tasks",

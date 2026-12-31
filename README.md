@@ -1,6 +1,8 @@
-# Task Management System
+# NexaWork
 
-A full-featured task management system designed to help organizations manage departments, users, tasks, and daily workflows. The system provides role-based access for administrators, department managers, and employees.
+**NexaWork – Smart Task & Team Management System**
+
+A full-featured task management system designed to help organizations manage departments, users, tasks, and daily workflows. NexaWork provides role-based access for administrators, department managers, and employees.
 
 The project consists of a Laravel backend and a Flutter mobile application connected through a REST API.
 
@@ -29,7 +31,7 @@ The project consists of a Laravel backend and a Flutter mobile application conne
 
 ## Project Overview
 
-The Task Management System is designed to simplify task organization and improve collaboration within an organization.
+NexaWork is designed to simplify task organization and improve collaboration within an organization.
 
 It allows administrators to manage users and departments, department managers to organize and assign tasks, and employees to track and update their assigned work.
 
@@ -387,7 +389,7 @@ These credentials are intended for the local demonstration environment only.
 
 ## Application Screenshots
 
-This section showcases the main interfaces of the Task Management System, including the Admin, Department Manager, and Employee experiences.
+This section showcases the main interfaces of NexaWork, including the Admin, Department Manager, and Employee experiences.
 
 ### 1. Login Screen
 ![Login Screen](docs/screenshots/01-login.png)
@@ -524,8 +526,8 @@ The following security practices should be followed:
 
 ## Final Notes
 
-This project was developed as a comprehensive Task Management System combining Laravel backend services with a Flutter mobile application.
+This project was developed as a comprehensive NexaWork platform combining Laravel backend services with a Flutter mobile application.
 
 It demonstrates task organization, user and department management, role-based access, task assignments, notifications, and activity tracking.
 
-**Task Management System – Graduation Project**
+**NexaWork – Graduation Project**

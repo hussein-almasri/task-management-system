@@ -1,11 +1,11 @@
 {
-    "name": "task_system_management_frontend",
-    "short_name": "task_system_management_frontend",
+    "name": "NexaWork",
+    "short_name": "NexaWork",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "NexaWork – Smart Task & Team Management System",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

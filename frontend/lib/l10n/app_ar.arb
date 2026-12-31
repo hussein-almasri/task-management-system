@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
-  "appTitle": "نظام إدارة المهام",
+  "appTitle": "NexaWork",
+  "appSubtitle": "نظام ذكي لإدارة المهام والفرق",
   "overview": "نظرة عامة",
   "tasks": "المهام",
   "myTasks": "مهامي",

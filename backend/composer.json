@@ -1,7 +1,7 @@
 {
   "name": "vendor/task-management-system",
   "type": "project",
-  "description": "Task Management System - Backend",
+  "description": "NexaWork - Backend",
   "require": {
     "php": "^8.0",
     "laravel/framework": "v13.43.0"

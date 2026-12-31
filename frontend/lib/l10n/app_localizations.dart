@@ -101,8 +101,14 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Task Management System'**
+  /// **'NexaWork'**
   String get appTitle;
+
+  /// No description provided for @appSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Task & Team Management System'**
+  String get appSubtitle;
 
   /// No description provided for @overview.
   ///

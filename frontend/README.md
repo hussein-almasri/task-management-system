@@ -1,6 +1,6 @@
-# Task Management System
+# NexaWork
 
-Flutter client for the Laravel Task Management System API.
+Flutter client for the NexaWork Laravel API (Smart Task & Team Management System).
 
 ## Run locally
 

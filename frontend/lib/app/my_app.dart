@@ -103,19 +103,48 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
+/// Splash-style screen shown while the previous session is being restored.
+/// Displays the NexaWork logo, application name and tagline.
 class _SessionLoadingScreen extends StatelessWidget {
   const _SessionLoadingScreen();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Image.asset(
+              'assets/images/nexawork_logo.png',
+              width: 132,
+              height: 132,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.checklist_rounded,
+                size: 72,
+                color: AppTheme.navy,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.appTitle,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.appSubtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.mutedText, height: 1.4),
+            ),
+            const SizedBox(height: 28),
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context).sessionLoading),
+            Text(l10n.sessionLoading),
           ],
         ),
       ),
