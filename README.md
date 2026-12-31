@@ -453,8 +453,7 @@ The video should cover:
 - Application navigation and notifications.
 
 **Required video duration:** 5–7 minutes.
-
- [watch the Tour video ](docs/videos/tour.mp4)
+https://youtu.be/pKmNAMiL_YI
 
 ---
 
