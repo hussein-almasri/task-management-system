@@ -454,7 +454,7 @@ The video should cover:
 
 **Required video duration:** 5–7 minutes.
 
-**Demo Video:** [Add video link here]
+ [watch the Tour video ](docs/videos/tour.mp4)
 
 ---
 
